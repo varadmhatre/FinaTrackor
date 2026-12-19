@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RupeeFlow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #0a0a0a;
+      --surface-2: #141414;
+      --border: #262626;
+      --border-strong: #404040;
+      --text: #ffffff;
+      --muted: #a3a3a3;
+      --accent: #ffffff;
+      --accent-text: #000000;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    /* ---------- AUTH VIEW (MINIMAL BLACK & WHITE) ---------- */
+    #authView {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: var(--bg);
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 390px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px 28px;
+    }
+
+    .auth-brand {
+      text-align: center;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 24px;
+      color: var(--text);
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+      margin-bottom: 22px;
+      gap: 4px;
+    }
+
+    .auth-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .auth-tab.active {
+      background: var(--text);
+      color: var(--bg);
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input, select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 13px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--text);
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 9px;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .btn-primary:hover:not(:disabled) { opacity: 0.9; }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      width: auto;
+      padding: 8px 14px;
+      font-size: 13px;
+    }
+
+    .btn-ghost:hover { border-color: var(--text); }
+
+    .auth-msg {
+      margin-top: 14px;
+      font-size: 13px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      display: none;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .auth-msg.error, .auth-msg.success {
+      display: block;
+    }
+
+    /* ---------- APP VIEW (BLACK & WHITE) ---------- */
+    #appView { display: none; min-height: 100vh; }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .brand-inline {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .user-pill {
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .month-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 4px;
+    }
+
+    .month-nav button {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .month-nav button:hover { background: var(--surface-2); }
+
+    #currentMonthLabel {
+      font-size: 14px;
+      font-weight: 600;
+      min-width: 132px;
+      text-align: center;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 24px 20px 60px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+    }
+
+    .kpi-value {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .panel-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .tx-row {
+      display: grid;
+      grid-template-columns: 92px 1fr auto auto;
+      gap: 12px;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+
+    .tx-row:last-child { border-bottom: none; }
+
+    .tx-date { color: var(--muted); font-size: 12px; }
+    .tx-cat { font-weight: 600; color: var(--text); }
+    .tx-note { color: var(--muted); font-size: 12px; }
+
+    .tx-amt {
+      font-weight: 700;
+      text-align: right;
+      white-space: nowrap;
+      color: var(--text);
+    }
+
+    .tx-amt.Expense { color: var(--muted); }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      margin-left: 6px;
+    }
+
+    .del-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 16px;
+      padding: 4px 6px;
+      border-radius: 6px;
+    }
+
+    .del-btn:hover { color: var(--text); background: var(--surface-2); }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 36px 12px;
+      font-size: 14px;
+    }
+
+    .sync-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    @media (max-width: 820px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MINIMAL LOGIN / SIGN UP VIEW -->
+  <div id="authView">
+    <div class="auth-card">
+      <div class="auth-brand">RupeeFlow</div>
+
+      <div class="auth-tabs" role="tablist">
+        <button class="auth-tab active" id="tabLogin" type="button" onclick="switchAuthMode('login')">Log In</button>
+        <button class="auth-tab" id="tabSignup" type="button" onclick="switchAuthMode('signup')">Sign Up</button>
+      </div>
+
+      <form id="authForm" onsubmit="handleAuthSubmit(event)">
+        <div class="form-group">
+          <label for="usernameInput">Username</label>
+          <input id="usernameInput" type="text" autocomplete="username" placeholder="Enter username" required />
+        </div>
+        <div class="form-group">
+          <label for="passwordInput">Password</label>
+          <input id="passwordInput" type="password" autocomplete="current-password" placeholder="Enter password" required />
+        </div>
+        <button class="btn btn-primary" id="authSubmitBtn" type="submit">Log In</button>
+      </form>
+
+      <div id="authMsg" class="auth-msg"></div>
+    </div>
+  </div>
+
+  <!-- MAIN APP VIEW (MONTHLY OVERVIEW ONLY) -->
+  <div id="appView">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand-inline">RupeeFlow</div>
+        <div class="user-pill" id="activeUserPill">@user</div>
+      </div>
+
+      <div class="month-nav">
+        <button type="button" onclick="changeMonth(-1)" title="Previous Month">&lsaquo;</button>
+        <div id="currentMonthLabel">December 2026</div>
+        <button type="button" onclick="changeMonth(1)" title="Next Month">&rsaquo;</button>
+      </div>
+
+      <div class="topbar-right">
+        <button class="btn btn-ghost" type="button" onclick="exportCurrentMonthCSV()">Export CSV</button>
+        <button class="btn btn-ghost" type="button" onclick="logout()">Log Out</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="sync-banner">
+        <span id="syncStatus">Connected to RupeeFlow DB</span>
+        <span id="monthTxCount">0 transactions this month</span>
+      </div>
+
+      <!-- MONTHLY ONLY KPI CARDS -->
+      <section class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Income</div>
+          <div class="kpi-value" id="kpiIncome">₹0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Expenses</div>
+          <div class="kpi-value" id="kpiExpense">₹0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Net Balance</div>
+          <div class="kpi-value" id="kpiNet">₹0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Savings Rate</div>
+          <div class="kpi-value" id="kpiRate">0%</div>
+        </div>
+      </section>
+
+      <div class="grid-2">
+        <!-- ADD TRANSACTION -->
+        <section class="panel">
+          <div class="panel-title">Add Transaction</div>
+          <form id="txForm" onsubmit="addTransaction(event)">
+            <div class="form-group">
+              <label for="txDate">Date</label>
+              <input id="txDate" type="date" required />
+            </div>
+            <div class="form-group">
+              <label for="txType">Type</label>
+              <select id="txType" required>
+                <option value="Expense">Expense</option>
+                <option value="Income">Income</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="txBucket">Bucket</label>
+              <select id="txBucket" required>
+                <option value="Needs">Needs</option>
+                <option value="Wants">Wants</option>
+                <option value="Savings">Savings</option>
+                <option value="Income">Income</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="txCategory">Category</label>
+              <input id="txCategory" type="text" placeholder="e.g., Food, Travel, Allowance" required />
+            </div>
+            <div class="form-group">
+              <label for="txAmount">Amount (₹)</label>
+              <input id="txAmount" type="number" step="0.01" min="0.01" placeholder="0" required />
+            </div>
+            <div class="form-group">
+              <label for="txNote">Note</label>
+              <input id="txNote" type="text" placeholder="Optional note" />
+            </div>
+            <button class="btn btn-primary" type="submit">Add Entry</button>
+          </form>
+        </section>
+
+        <!-- TRANSACTIONS FOR SELECTED MONTH ONLY -->
+        <section class="panel">
+          <div class="panel-title">
+            <span id="txListHeading">December 2026 Transactions</span>
+          </div>
+          <div id="txList"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Replace with your deployed Google Apps Script Web App URL connected to RupeeFlow DB
+    const SCRIPT_URL = localStorage.getItem('rupeeflow_script_url') || '';
+
+    let authMode = 'login';
+    let currentUser = null;
+    let allTransactions = [];
+
+    const now = new Date();
+    let selectedYear = now.getFullYear();
+    let selectedMonth = now.getMonth();
+
+    const MONTH_NAMES = [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'
+    ];
+
+    function getLocalUsers() {
+      try {
+        return JSON.parse(localStorage.getItem('rupeeflow_users') || '[{"username":"demo","password":"demo123","createdAt":"2026-12-19T00:00:00Z"}]');
+      } catch {
+        return [{ username: 'demo', password: 'demo123', createdAt: '2026-12-19T00:00:00Z' }];
+      }
+    }
+
+    function saveLocalUsers(users) {
+      localStorage.setItem('rupeeflow_users', JSON.stringify(users));
+    }
+
+    function getUserTxKey(username) {
+      return `rupeeflow_tx_${username}`;
+    }
+
+    function switchAuthMode(mode) {
+      authMode = mode;
+      document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
+      document.getElementById('tabSignup').classList.toggle('active', mode === 'signup');
+      document.getElementById('authSubmitBtn').textContent = mode === 'login' ? 'Log In' : 'Sign Up';
+      document.getElementById('passwordInput').setAttribute(
+        'autocomplete',
+        mode === 'login' ? 'current-password' : 'new-password'
+      );
+      clearAuthMsg();
+    }
+
+    function showAuthMsg(text, type) {
+      const el = document.getElementById('authMsg');
+      el.textContent = text;
+      el.className = `auth-msg ${type}`;
+    }
+
+    function clearAuthMsg() {
+      const el = document.getElementById('authMsg');
+      el.textContent = '';
+      el.className = 'auth-msg';
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      clearAuthMsg();
+
+      const username = document.getElementById('usernameInput').value.trim();
+      const password = document.getElementById('passwordInput').value;
+      const btn = document.getElementById('authSubmitBtn');
+
+      if (!username || !password) {
+        showAuthMsg('Please enter both username and password.', 'error');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = authMode === 'login' ? 'Verifying...' : 'Creating account...';
+
+      try {
+        if (SCRIPT_URL) {
+          const res = await fetch(SCRIPT_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: authMode === 'login' ? 'login' : 'signup',
+              username,
+              password
+            })
+          });
+          const data = await res.json();
+          if (!data.ok) {
+            showAuthMsg(data.error || 'Authentication failed.', 'error');
+            return;
+          }
+          if (authMode === 'signup') {
+            showAuthMsg('Account created and synced to RupeeFlow DB. You can now log in.', 'success');
+            switchAuthMode('login');
+            document.getElementById('passwordInput').value = '';
+            return;
+          }
+          await enterApp(username, data.transactions || []);
+        } else {
+          const users = getLocalUsers();
+          if (authMode === 'signup') {
+            if (users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
+              showAuthMsg('Username already exists. Please log in instead.', 'error');
+              return;
+            }
+            users.push({ username, password, createdAt: new Date().toISOString() });
+            saveLocalUsers(users);
+            showAuthMsg('Account created. Switch to Log In to continue.', 'success');
+            switchAuthMode('login');
+            document.getElementById('passwordInput').value = '';
+            return;
+          } else {
+            const match = users.find(u => u.username === username && u.password === password);
+            if (!match) {
+              showAuthMsg('Invalid username or password.', 'error');
+              return;
+            }
+            const saved = JSON.parse(localStorage.getItem(getUserTxKey(username)) || 'null');
+            const seed = username === 'demo' ? [
+              { id: 1, date: '2026-12-01', type: 'Income', bucket: 'Income', category: 'Allowance', amount: 8000, note: 'Monthly pocket money' },
+              { id: 2, date: '2026-12-05', type: 'Expense', bucket: 'Needs', category: 'Hostel/Food', amount: 3500, note: 'Monthly mess and food' },
+              { id: 3, date: '2026-12-12', type: 'Expense', bucket: 'Wants', category: 'Weekend Outing', amount: 600, note: 'Movie and snacks with friends' }
+            ] : [];
+            await enterApp(username, saved || seed);
+          }
+        }
+      } catch (err) {
+        showAuthMsg('Could not reach RupeeFlow DB. Check connection and try again.', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = authMode === 'login' ? 'Log In' : 'Sign Up';
+      }
+    }
+
+    async function enterApp(username, transactions) {
+      currentUser = username;
+      allTransactions = Array.isArray(transactions) ? transactions : [];
+      localStorage.setItem('rupeeflow_session', username);
+      localStorage.setItem(getUserTxKey(username), JSON.stringify(allTransactions));
+
+      const today = new Date();
+      selectedYear = today.getFullYear();
+      selectedMonth = today.getMonth();
+
+      document.getElementById('activeUserPill').textContent = `@${username}`;
+      document.getElementById('authView').style.display = 'none';
+      document.getElementById('appView').style.display = 'block';
+      document.getElementById('txDate').value = today.toISOString().split('T')[0];
+
+      document.getElementById('syncStatus').textContent = SCRIPT_URL
+        ? 'Synced with RupeeFlow DB'
+        : 'Local mode (connect Apps Script URL for live Sheet sync)';
+
+      renderMonthView();
+    }
+
+    function logout() {
+      currentUser = null;
+      localStorage.removeItem('rupeeflow_session');
+      document.getElementById('appView').style.display = 'none';
+      document.getElementById('authView').style.display = 'flex';
+      document.getElementById('passwordInput').value = '';
+      clearAuthMsg();
+    }
+
+    function changeMonth(delta) {
+      selectedMonth += delta;
+      if (selectedMonth < 0) {
+        selectedMonth = 11;
+        selectedYear -= 1;
+      } else if (selectedMonth > 11) {
+        selectedMonth = 0;
+        selectedYear += 1;
+      }
+      renderMonthView();
+    }
+
+    function getCurrentMonthTransactions() {
+      const targetPrefix = `${selectedYear}-${String(selectedMonth + 1).padStart(2, '0')}`;
+      return allTransactions
+        .filter(tx => String(tx.date || '').startsWith(targetPrefix))
+        .sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    }
+
+    function formatINR(num) {
+      return '₹' + Number(num || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+    }
+
+    function renderMonthView() {
+      const label = `${MONTH_NAMES[selectedMonth]} ${selectedYear}`;
+      document.getElementById('currentMonthLabel').textContent = label;
+      document.getElementById('txListHeading').textContent = `${label} Transactions`;
+
+      const monthlyTx = getCurrentMonthTransactions();
+      document.getElementById('monthTxCount').textContent =
+        `${monthlyTx.length} transaction${monthlyTx.length === 1 ? '' : 's'} this month`;
+
+      let income = 0;
+      let expense = 0;
+      monthlyTx.forEach(tx => {
+        const amt = Number(String(tx.amount).replace(/[₹,\s]/g, '')) || 0;
+        if (tx.type === 'Income') income += amt;
+        else expense += amt;
+      });
+      const net = income - expense;
+      const rate = income > 0 ? Math.max(0, ((income - expense) / income) * 100) : 0;
+
+      document.getElementById('kpiIncome').textContent = formatINR(income);
+      document.getElementById('kpiExpense').textContent = formatINR(expense);
+      document.getElementById('kpiNet').textContent = formatINR(net);
+      document.getElementById('kpiRate').textContent = `${rate.toFixed(1)}%`;
+
+      const listEl = document.getElementById('txList');
+      if (monthlyTx.length === 0) {
+        listEl.innerHTML = `<div class="empty-state">No transactions recorded for ${label}.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = monthlyTx.map(tx => {
+        const amt = Number(String(tx.amount).replace(/[₹,\s]/g, '')) || 0;
+        const sign = tx.type === 'Income' ? '+' : '-';
+        return `
+          <div class="tx-row">
+            <div class="tx-date">${tx.date}</div>
+            <div>
+              <div class="tx-cat">${escapeHtml(tx.category)} <span class="badge">${escapeHtml(tx.bucket)}</span></div>
+              ${tx.note ? `<div class="tx-note">${escapeHtml(tx.note)}</div>` : ''}
+            </div>
+            <div class="tx-amt ${tx.type}">${sign}${formatINR(amt)}</div>
+            <button class="del-btn" type="button" title="Delete" onclick="deleteTransaction('${tx.id}')">&times;</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function addTransaction(e) {
+      e.preventDefault();
+      const tx = {
+        id: Date.now(),
+        date: document.getElementById('txDate').value,
+        type: document.getElementById('txType').value,
+        bucket: document.getElementById('txBucket').value,
+        category: document.getElementById('txCategory').value.trim(),
+        amount: parseFloat(document.getElementById('txAmount').value),
+        note: document.getElementById('txNote').value.trim()
+      };
+
+      allTransactions.push(tx);
+      localStorage.setItem(getUserTxKey(currentUser), JSON.stringify(allTransactions));
+
+      if (SCRIPT_URL) {
+        try {
+          await fetch(SCRIPT_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'addTransaction', username: currentUser, transaction: tx })
+          });
+        } catch {}
+      }
+
+      document.getElementById('txCategory').value = '';
+      document.getElementById('txAmount').value = '';
+      document.getElementById('txNote').value = '';
+      renderMonthView();
+    }
+
+    async function deleteTransaction(id) {
+      allTransactions = allTransactions.filter(tx => String(tx.id) !== String(id));
+      localStorage.setItem(getUserTxKey(currentUser), JSON.stringify(allTransactions));
+
+      if (SCRIPT_URL) {
+        try {
+          await fetch(SCRIPT_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'deleteTransaction', username: currentUser, id })
+          });
+        } catch {}
+      }
+      renderMonthView();
+    }
+
+    function exportCurrentMonthCSV() {
+      const monthlyTx = getCurrentMonthTransactions();
+      const header = ['id', 'date', 'type', 'bucket', 'category', 'amount', 'note'];
+      const rows = monthlyTx.map(tx => header.map(k => `"${String(tx[k] ?? '').replace(/"/g, '""')}"`).join(','));
+      const csv = [header.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `RupeeFlow_${MONTH_NAMES[selectedMonth]}_${selectedYear}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+  </script>
+</body>
+</html>
