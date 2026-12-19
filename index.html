@@ -6,166 +6,525 @@
   <title>RupeeFlow — Budget & Expense Tracker</title>
   <style>
     :root {
-      --bg: #0d1117;
-      --surface: #161b22;
-      --surface-2: #1f2630;
-      --border: #2d3748;
-      --text: #e6edf3;
-      --muted: #8b949e;
-      --accent: #2ea043;
-      --accent-hover: #3fb950;
-      --danger: #f85149;
-      --warn: #d29922;
-      --info: #58a6ff;
+      --bg: #000000;
+      --surface: #0b0b0b;
+      --surface-2: #141414;
+      --surface-3: #1f1f1f;
+      --border: #2c2c2c;
+      --border-strong: #ffffff;
+      --text: #ffffff;
+      --muted: #a3a3a3;
+      --invert-bg: #ffffff;
+      --invert-text: #000000;
+      --radius: 10px;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
-      padding: 24px 16px 64px;
+      padding: 20px 14px 72px;
+      -webkit-font-smoothing: antialiased;
     }
-    .container { max-width: 960px; margin: 0 auto; }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
     header {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 24px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border);
+      align-items: flex-end;
+      gap: 16px;
+      padding-bottom: 18px;
+      margin-bottom: 22px;
+      border-bottom: 1px solid var(--border-strong);
     }
-    header h1 { font-size: 1.5rem; font-weight: 700; }
-    header p { color: var(--muted); font-size: 0.9rem; }
-    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
-    button {
+
+    .brand h1 {
+      font-size: clamp(1.4rem, 3vw, 2rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .brand p {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-top: 2px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button, .btn-label {
+      appearance: none;
       background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-size: 0.875rem;
+      padding: 8px 13px;
+      border-radius: var(--radius);
+      font-size: 0.84rem;
+      font-weight: 500;
       cursor: pointer;
-      transition: background 0.15s, border-color 0.15s;
+      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
     }
-    button:hover { background: #28313e; border-color: #48566a; }
+
+    button:hover, .btn-label:hover {
+      background: var(--surface-3);
+      border-color: var(--text);
+    }
+
     button.primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-      font-weight: 600;
+      background: var(--invert-bg);
+      color: var(--invert-text);
+      border-color: var(--invert-bg);
+      font-weight: 700;
     }
-    button.primary:hover { background: var(--accent-hover); }
-    button.danger { color: var(--danger); border-color: rgba(248,81,73,0.4); }
-    .grid-stats {
+
+    button.primary:hover {
+      background: #d4d4d4;
+      border-color: #d4d4d4;
+    }
+
+    button.ghost-invert:hover {
+      background: var(--invert-bg);
+      color: var(--invert-text);
+    }
+
+    .stats-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 12px;
-      margin-bottom: 24px;
+      margin-bottom: 18px;
     }
+
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: var(--radius);
       padding: 16px;
     }
-    .card .label { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
-    .card .value { font-size: 1.5rem; font-weight: 700; margin-top: 4px; }
-    .income { color: var(--accent-hover); }
-    .expense { color: var(--danger); }
-    .balance { color: var(--info); }
-    .buckets {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 12px;
-      margin-bottom: 24px;
+
+    .stat-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
     }
-    .bar-bg {
-      height: 8px;
-      background: var(--surface-2);
+
+    .stat-value {
+      font-size: clamp(1.25rem, 2.4vw, 1.7rem);
+      font-weight: 800;
+      margin-top: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .buckets-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .bucket-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .bucket-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .bucket-target {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .bucket-amt {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-top: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .track {
+      width: 100%;
+      height: 7px;
+      background: var(--surface-3);
+      border: 1px solid var(--border);
       border-radius: 999px;
       overflow: hidden;
-      margin-top: 8px;
+      margin-top: 10px;
     }
-    .bar-fill { height: 100%; background: var(--info); border-radius: 999px; transition: width 0.25s; }
+
+    .fill {
+      height: 100%;
+      background: var(--text);
+      transition: width 0.25s ease;
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .chart-card h2, .section-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .chart-wrap {
+      display: grid;
+      grid-template-columns: 180px 1fr;
+      gap: 18px;
+      align-items: center;
+      margin-top: 14px;
+    }
+
+    .pie-svg {
+      width: 180px;
+      height: 180px;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .legend {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.84rem;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .legend-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 2px;
+      border: 1px solid var(--text);
+      flex-shrink: 0;
+    }
+
+    .legend-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .legend-val {
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .tooltip {
+      position: fixed;
+      pointer-events: none;
+      background: var(--invert-bg);
+      color: var(--invert-text);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      z-index: 50;
+      display: none;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    }
+
+    .quick-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .chip {
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      border-radius: 999px;
+    }
+
     form.entry-form {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      grid-template-columns: repeat(6, minmax(0, 1fr)) auto;
       gap: 10px;
-      margin-bottom: 24px;
+      align-items: center;
     }
+
     input, select {
       width: 100%;
       background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: var(--radius);
       padding: 9px 11px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
+      outline: none;
     }
+
+    input:focus, select:focus {
+      border-color: var(--text);
+    }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      flex: 1 1 360px;
+      justify-content: flex-end;
+    }
+
+    .filters input { max-width: 240px; }
+    .filters select { max-width: 165px; }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
+      min-width: 680px;
     }
+
     th, td {
-      text-align: left;
       padding: 10px 12px;
       border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
     }
-    th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; }
-    .pill {
+
+    th {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .badge {
       display: inline-block;
       padding: 2px 8px;
       border-radius: 999px;
-      font-size: 0.75rem;
-      background: var(--surface-2);
+      font-size: 0.74rem;
       border: 1px solid var(--border);
+      background: var(--surface-2);
     }
-    .empty { text-align: center; color: var(--muted); padding: 28px; }
-    .note-box {
-      margin-top: 16px;
-      font-size: 0.82rem;
+
+    .badge.income {
+      background: var(--invert-bg);
+      color: var(--invert-text);
+      border-color: var(--invert-bg);
+      font-weight: 700;
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 6px;
+      justify-content: flex-end;
+    }
+
+    .row-actions button {
+      padding: 4px 8px;
+      font-size: 0.75rem;
+    }
+
+    .empty {
+      text-align: center;
       color: var(--muted);
+      padding: 28px 12px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--invert-bg);
+      color: var(--invert-text);
+      padding: 10px 16px;
+      border-radius: var(--radius);
+      font-size: 0.84rem;
+      font-weight: 700;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .footer-note {
+      margin-top: 12px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    @media (max-width: 960px) {
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      form.entry-form { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      form.entry-form button { grid-column: span 3; }
+    }
+
+    @media (max-width: 720px) {
+      .buckets-grid, .charts-grid { grid-template-columns: 1fr; }
+      .chart-wrap { grid-template-columns: 1fr; justify-items: center; }
+      .legend { width: 100%; }
+      .filters { justify-content: stretch; }
+      .filters input, .filters select { max-width: none; flex: 1 1 140px; }
+    }
+
+    @media (max-width: 520px) {
+      .stats-grid { grid-template-columns: 1fr; }
+      form.entry-form { grid-template-columns: 1fr; }
+      form.entry-form button { grid-column: span 1; }
+      .toolbar { width: 100%; }
+      .toolbar button, .toolbar .btn-label { flex: 1 1 auto; justify-content: center; }
+    }
+
+    @media print {
+      body { background: #fff; color: #000; padding: 0; }
+      .toolbar, .quick-row, form.entry-form, .filters, .row-actions, .toast, .tooltip { display: none !important; }
+      .card { border-color: #000; background: #fff; }
+      .badge.income { background: #000; color: #fff; }
     }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <div>
-        <h1>RupeeFlow</h1>
-        <p>Direct dashboard — no login or signup required (demo data preloaded)</p>
+      <div class="brand">
+        <h1>RUPEEFLOW</h1>
+        <p>Monochrome Budget & Expense Tracker — Direct Access</p>
       </div>
       <div class="toolbar">
-        <button type="button" id="exportCsvBtn">Export CSV</button>
-        <button type="button" id="resetDemoBtn" class="danger">Reset Demo Data</button>
+        <button type="button" id="copySummaryBtn" class="ghost-invert">Copy Summary</button>
+        <button type="button" id="exportCsvBtn" class="ghost-invert">Export CSV</button>
+        <button type="button" id="exportJsonBtn" class="ghost-invert">Backup JSON</button>
+        <label class="btn-label" for="importJsonInput">Import JSON</label>
+        <input type="file" id="importJsonInput" accept="application/json" hidden />
+        <button type="button" id="printBtn" class="ghost-invert">Print</button>
+        <button type="button" id="resetDemoBtn" class="ghost-invert">Reset Demo</button>
+        <button type="button" id="clearAllBtn" class="primary">Clear All</button>
       </div>
     </header>
 
-    <section class="grid-stats" aria-label="Summary">
+    <section class="stats-grid" aria-label="Summary Metrics">
       <div class="card">
-        <div class="label">Total Income</div>
-        <div class="value income" id="totalIncome">₹0</div>
+        <div class="stat-label">Total Income</div>
+        <div class="stat-value" id="totalIncome">₹0</div>
+        <div class="stat-sub" id="incomeCount">0 entries</div>
       </div>
       <div class="card">
-        <div class="label">Total Expenses</div>
-        <div class="value expense" id="totalExpense">₹0</div>
+        <div class="stat-label">Total Expenses</div>
+        <div class="stat-value" id="totalExpense">₹0</div>
+        <div class="stat-sub" id="expenseCount">0 entries</div>
       </div>
       <div class="card">
-        <div class="label">Net Balance</div>
-        <div class="value balance" id="netBalance">₹0</div>
+        <div class="stat-label">Net Balance</div>
+        <div class="stat-value" id="netBalance">₹0</div>
+        <div class="stat-sub" id="savingsRate">0% savings rate</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Avg. Expense</div>
+        <div class="stat-value" id="avgExpense">₹0</div>
+        <div class="stat-sub" id="topCategory">Top: —</div>
       </div>
     </section>
 
-    <section class="buckets" id="bucketCards" aria-label="50/30/20 Buckets"></section>
+    <section class="buckets-grid" id="bucketsGrid" aria-label="50/30/20 Buckets"></section>
 
-    <section class="card" style="margin-bottom: 24px;">
-      <h2 style="font-size: 1rem; margin-bottom: 12px;">Add Entry</h2>
+    <section class="charts-grid" aria-label="Pie Charts">
+      <div class="card chart-card">
+        <h2>Expenses by Bucket</h2>
+        <div class="chart-wrap">
+          <svg id="bucketPie" class="pie-svg" viewBox="0 0 200 200" role="img" aria-label="Expenses by bucket pie chart"></svg>
+          <div class="legend" id="bucketLegend"></div>
+        </div>
+      </div>
+      <div class="card chart-card">
+        <h2>Expenses by Category</h2>
+        <div class="chart-wrap">
+          <svg id="categoryPie" class="pie-svg" viewBox="0 0 200 200" role="img" aria-label="Expenses by category pie chart"></svg>
+          <div class="legend" id="categoryLegend"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-bottom: 18px;">
+      <div class="controls-bar">
+        <h2 class="section-title" id="formHeading">Add Entry</h2>
+        <button type="button" id="cancelEditBtn" style="display:none;">Cancel Edit</button>
+      </div>
+      <div class="quick-row" aria-label="Quick Add Presets">
+        <button type="button" class="chip" data-preset='{"type":"Expense","bucket":"Needs","category":"Mess / Food","amount":150,"note":"Quick meal"}'>+ Mess / Food ₹150</button>
+        <button type="button" class="chip" data-preset='{"type":"Expense","bucket":"Needs","category":"Commute","amount":80,"note":"Local / bus"}'>+ Commute ₹80</button>
+        <button type="button" class="chip" data-preset='{"type":"Expense","bucket":"Wants","category":"Coffee / Snacks","amount":120,"note":"Break"}'>+ Snacks ₹120</button>
+        <button type="button" class="chip" data-preset='{"type":"Expense","bucket":"Savings","category":"SIP / Index","amount":1000,"note":"Monthly set-aside"}'>+ Savings ₹1,000</button>
+      </div>
       <form class="entry-form" id="entryForm">
-        <input type="date" id="dateInput" required />
+        <input type="date" id="dateInput" required aria-label="Date" />
         <select id="typeInput" aria-label="Type">
           <option value="Expense">Expense</option>
           <option value="Income">Income</option>
@@ -176,25 +535,42 @@
           <option value="Savings">Savings</option>
           <option value="Income">Income</option>
         </select>
-        <input type="text" id="categoryInput" placeholder="Category (e.g. Hostel/Food)" required />
-        <input type="number" id="amountInput" placeholder="Amount (₹)" min="1" step="any" required />
-        <input type="text" id="noteInput" placeholder="Note" />
-        <button type="submit" class="primary">Add</button>
+        <input type="text" id="categoryInput" list="categorySuggestions" placeholder="Category (e.g. Hostel/Food)" required aria-label="Category" />
+        <datalist id="categorySuggestions">
+          <option value="Hostel/Food"></option>
+          <option value="Mess / Food"></option>
+          <option value="Commute"></option>
+          <option value="Books & Print"></option>
+          <option value="Weekend Outing"></option>
+          <option value="Allowance"></option>
+          <option value="Freelance"></option>
+        </datalist>
+        <input type="number" id="amountInput" placeholder="Amount (₹)" min="1" step="any" required aria-label="Amount" />
+        <input type="text" id="noteInput" placeholder="Note (optional)" aria-label="Note" />
+        <button type="submit" class="primary" id="submitBtn">Add Entry</button>
       </form>
     </section>
 
     <section class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px; flex-wrap:wrap;">
-        <h2 style="font-size: 1rem;">Transactions</h2>
-        <select id="filterBucket" style="max-width: 180px;" aria-label="Filter by bucket">
-          <option value="ALL">All Buckets</option>
-          <option value="Needs">Needs</option>
-          <option value="Wants">Wants</option>
-          <option value="Savings">Savings</option>
-          <option value="Income">Income</option>
-        </select>
+      <div class="controls-bar">
+        <h2 class="section-title">Transactions</h2>
+        <div class="filters">
+          <input type="search" id="searchInput" placeholder="Search category or note..." aria-label="Search transactions" />
+          <select id="typeFilter" aria-label="Filter by type">
+            <option value="ALL">All Types</option>
+            <option value="Expense">Expenses</option>
+            <option value="Income">Income</option>
+          </select>
+          <select id="bucketFilter" aria-label="Filter by bucket">
+            <option value="ALL">All Buckets</option>
+            <option value="Needs">Needs</option>
+            <option value="Wants">Wants</option>
+            <option value="Savings">Savings</option>
+            <option value="Income">Income</option>
+          </select>
+        </div>
       </div>
-      <div style="overflow-x:auto;">
+      <div class="table-wrap">
         <table>
           <thead>
             <tr>
@@ -204,25 +580,45 @@
               <th>Category</th>
               <th>Note</th>
               <th style="text-align:right;">Amount</th>
-              <th></th>
+              <th style="text-align:right;">Actions</th>
             </tr>
           </thead>
           <tbody id="txBody"></tbody>
         </table>
       </div>
-      <p class="note-box">Saved locally in your browser via <code>localStorage</code> (key: <code>rupeeflow_entries_v1</code>).</p>
+      <div class="footer-note">
+        <span>Local storage key: <code>rupeeflow_entries_v1</code></span>
+        <span id="visibleCount">0 shown</span>
+      </div>
     </section>
   </div>
 
+  <div class="tooltip" id="chartTooltip"></div>
+  <div class="toast" id="toast"></div>
+
   <script>
     const STORAGE_KEY = 'rupeeflow_entries_v1';
+    const MONO_SHADES = ['#ffffff', '#c7c7c7', '#8e8e8e', '#595959', '#363636', '#212121'];
+
     const DEMO_ENTRIES = [
       { id: 1, date: '2026-12-01', type: 'Income', bucket: 'Income', category: 'Allowance', amount: 8000, note: 'Monthly pocket money' },
       { id: 2, date: '2026-12-05', type: 'Expense', bucket: 'Needs', category: 'Hostel/Food', amount: 3500, note: 'Monthly mess and food' },
-      { id: 3, date: '2026-12-12', type: 'Expense', bucket: 'Wants', category: 'Weekend Outing', amount: 600, note: 'Movie and snacks with friends' }
+      { id: 3, date: '2026-12-12', type: 'Expense', bucket: 'Wants', category: 'Weekend Outing', amount: 600, note: 'Movie and snacks with friends' },
+      { id: 4, date: '2026-12-15', type: 'Expense', bucket: 'Savings', category: 'Emergency Fund', amount: 1500, note: 'Set aside' }
     ];
 
+    let entries = loadEntries();
+    let editingId = null;
+
     const fmtINR = (n) => '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 });
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
+    }
 
     function loadEntries() {
       try {
@@ -238,72 +634,235 @@
       }
     }
 
-    function saveEntries(entries) {
+    function saveEntries() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
     }
 
-    let entries = loadEntries();
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&', '<': '<', '>': '>', '"': '"', "'": '''
+      }[m]));
+    }
+
+    function polarToCartesian(cx, cy, r, angleDeg) {
+      const rad = ((angleDeg - 90) * Math.PI) / 180;
+      return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+    }
+
+    function describeSlice(cx, cy, r, startAngle, endAngle) {
+      const start = polarToCartesian(cx, cy, r, endAngle);
+      const end = polarToCartesian(cx, cy, r, startAngle);
+      const largeArc = endAngle - startAngle > 180 ? 1 : 0;
+      return [
+        `M ${cx} ${cy}`,
+        `L ${start.x.toFixed(2)} ${start.y.toFixed(2)}`,
+        `A ${r} ${r} 0 ${largeArc} 0 ${end.x.toFixed(2)} ${end.y.toFixed(2)}`,
+        'Z'
+      ].join(' ');
+    }
+
+    function renderPieChart(svgId, legendId, items, emptyLabel) {
+      const svg = document.getElementById(svgId);
+      const legend = document.getElementById(legendId);
+      const tooltip = document.getElementById('chartTooltip');
+      const total = items.reduce((sum, item) => sum + item.value, 0);
+
+      if (!items.length || total <= 0) {
+        svg.innerHTML = `
+          <circle cx="100" cy="100" r="82" fill="#141414" stroke="#2c2c2c" stroke-width="2" />
+          <text x="100" y="104" text-anchor="middle" fill="#a3a3a3" font-size="12">${emptyLabel}</text>
+        `;
+        legend.innerHTML = `<div class="legend-item"><span class="legend-name" style="color:var(--muted);">No expense data</span></div>`;
+        return;
+      }
+
+      let currentAngle = 0;
+      const paths = items.map((item, idx) => {
+        const shade = MONO_SHADES[idx % MONO_SHADES.length];
+        const sweep = (item.value / total) * 360;
+        const pct = ((item.value / total) * 100).toFixed(1);
+
+        if (items.length === 1) {
+          return `<circle cx="100" cy="100" r="84" fill="${shade}" stroke="#000000" stroke-width="2" data-label="${escapeHtml(item.label)}" data-val="${fmtINR(item.value)} (${pct}%)"></circle>`;
+        }
+
+        const d = describeSlice(100, 100, 84, currentAngle, currentAngle + sweep);
+        currentAngle += sweep;
+        return `<path d="${d}" fill="${shade}" stroke="#000000" stroke-width="2" data-label="${escapeHtml(item.label)}" data-val="${fmtINR(item.value)} (${pct}%)"></path>`;
+      });
+
+      svg.innerHTML = paths.join('');
+
+      svg.querySelectorAll('path, circle').forEach(el => {
+        el.style.cursor = 'pointer';
+        el.addEventListener('mousemove', (e) => {
+          tooltip.style.display = 'block';
+          tooltip.style.left = (e.clientX + 12) + 'px';
+          tooltip.style.top = (e.clientY + 12) + 'px';
+          tooltip.textContent = `${el.dataset.label}: ${el.dataset.val}`;
+        });
+        el.addEventListener('mouseleave', () => {
+          tooltip.style.display = 'none';
+        });
+      });
+
+      legend.innerHTML = items.map((item, idx) => {
+        const shade = MONO_SHADES[idx % MONO_SHADES.length];
+        const pct = ((item.value / total) * 100).toFixed(1);
+        return `
+          <div class="legend-item">
+            <div class="legend-left">
+              <span class="swatch" style="background:${shade};"></span>
+              <span class="legend-name">${escapeHtml(item.label)}</span>
+            </div>
+            <span class="legend-val">${fmtINR(item.value)} · ${pct}%</span>
+          </div>
+        `;
+      }).join('');
+    }
 
     function render() {
-      const income = entries.filter(e => e.type === 'Income').reduce((s, e) => s + Number(e.amount), 0);
-      const expense = entries.filter(e => e.type === 'Expense').reduce((s, e) => s + Number(e.amount), 0);
-      const balance = income - expense;
+      const incomeEntries = entries.filter(e => e.type === 'Income');
+      const expenseEntries = entries.filter(e => e.type === 'Expense');
 
-      document.getElementById('totalIncome').textContent = fmtINR(income);
-      document.getElementById('totalExpense').textContent = fmtINR(expense);
-      document.getElementById('netBalance').textContent = fmtINR(balance);
+      const totalIncome = incomeEntries.reduce((s, e) => s + Number(e.amount), 0);
+      const totalExpense = expenseEntries.reduce((s, e) => s + Number(e.amount), 0);
+      const netBalance = totalIncome - totalExpense;
+      const savingsRate = totalIncome > 0 ? Math.max(0, (netBalance / totalIncome) * 100).toFixed(1) : '0.0';
+      const avgExpense = expenseEntries.length ? totalExpense / expenseEntries.length : 0;
 
-      const targets = [
+      const catTotals = new Map();
+      for (const e of expenseEntries) {
+        catTotals.set(e.category, (catTotals.get(e.category) || 0) + Number(e.amount));
+      }
+      const sortedCats = [...catTotals.entries()]
+        .map(([label, value]) => ({ label, value }))
+        .sort((a, b) => b.value - a.value);
+
+      document.getElementById('totalIncome').textContent = fmtINR(totalIncome);
+      document.getElementById('incomeCount').textContent = `${incomeEntries.length} ${incomeEntries.length === 1 ? 'entry' : 'entries'}`;
+      document.getElementById('totalExpense').textContent = fmtINR(totalExpense);
+      document.getElementById('expenseCount').textContent = `${expenseEntries.length} ${expenseEntries.length === 1 ? 'entry' : 'entries'}`;
+      document.getElementById('netBalance').textContent = fmtINR(netBalance);
+      document.getElementById('savingsRate').textContent = `${savingsRate}% net margin`;
+      document.getElementById('avgExpense').textContent = fmtINR(avgExpense);
+      document.getElementById('topCategory').textContent = sortedCats.length ? `Top: ${sortedCats[0].label}` : 'Top: —';
+
+      const buckets = [
         { name: 'Needs', targetPct: 50 },
         { name: 'Wants', targetPct: 30 },
         { name: 'Savings', targetPct: 20 }
       ];
 
-      document.getElementById('bucketCards').innerHTML = targets.map(b => {
-        const spent = entries
-          .filter(e => e.type === 'Expense' && e.bucket === b.name)
+      document.getElementById('bucketsGrid').innerHTML = buckets.map(b => {
+        const spent = expenseEntries
+          .filter(e => e.bucket === b.name)
           .reduce((s, e) => s + Number(e.amount), 0);
-        const budget = (income * b.targetPct) / 100;
-        const pct = budget > 0 ? Math.min(100, (spent / budget) * 100) : 0;
+        const budget = (totalIncome * b.targetPct) / 100;
+        const fillPct = budget > 0 ? Math.min(100, (spent / budget) * 100) : 0;
         return `
           <div class="card">
-            <div class="label">${b.name} (${b.targetPct}% target)</div>
-            <div class="value" style="font-size:1.2rem;">${fmtINR(spent)} <span style="color:var(--muted);font-size:0.85rem;font-weight:400;">/ ${fmtINR(budget)}</span></div>
-            <div class="bar-bg"><div class="bar-fill" style="width:${pct.toFixed(1)}%"></div></div>
+            <div class="bucket-head">
+              <span class="bucket-title">${b.name}</span>
+              <span class="bucket-target">${b.targetPct}% target (${fmtINR(budget)})</span>
+            </div>
+            <div class="bucket-amt">${fmtINR(spent)}</div>
+            <div class="track"><div class="fill" style="width:${fillPct.toFixed(1)}%;"></div></div>
           </div>
         `;
       }).join('');
 
-      const filter = document.getElementById('filterBucket').value;
-      const visible = filter === 'ALL' ? entries : entries.filter(e => e.bucket === filter);
-      const tbody = document.getElementById('txBody');
+      const bucketChartItems = buckets
+        .map(b => ({
+          label: b.name,
+          value: expenseEntries.filter(e => e.bucket === b.name).reduce((s, e) => s + Number(e.amount), 0)
+        }))
+        .filter(x => x.value > 0);
 
-      if (!visible.length) {
-        tbody.innerHTML = '<tr><td colspan="7" class="empty">No entries in this bucket yet.</td></tr>';
+      renderPieChart('bucketPie', 'bucketLegend', bucketChartItems, 'No expenses');
+      renderPieChart('categoryPie', 'categoryLegend', sortedCats.slice(0, 6), 'No categories');
+
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const typeFilter = document.getElementById('typeFilter').value;
+      const bucketFilter = document.getElementById('bucketFilter').value;
+
+      const filtered = entries.filter(e => {
+        if (typeFilter !== 'ALL' && e.type !== typeFilter) return false;
+        if (bucketFilter !== 'ALL' && e.bucket !== bucketFilter) return false;
+        if (query) {
+          const hay = `${e.category} ${e.note || ''} ${e.bucket} ${e.date}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('visibleCount').textContent = `${filtered.length} of ${entries.length} shown`;
+
+      const tbody = document.getElementById('txBody');
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="empty">No matching transactions.</td></tr>';
         return;
       }
 
-      tbody.innerHTML = visible.map(e => `
+      tbody.innerHTML = filtered.map(e => `
         <tr>
-          <td>${e.date}</td>
-          <td class="${e.type === 'Income' ? 'income' : 'expense'}">${e.type}</td>
-          <td><span class="pill">${e.bucket}</span></td>
+          <td>${escapeHtml(e.date)}</td>
+          <td><span class="badge ${e.type === 'Income' ? 'income' : ''}">${e.type}</span></td>
+          <td><span class="badge">${e.bucket}</span></td>
           <td>${escapeHtml(e.category)}</td>
-          <td>${escapeHtml(e.note || '')}</td>
-          <td style="text-align:right;font-weight:600;">${fmtINR(e.amount)}</td>
-          <td style="text-align:right;"><button type="button" onclick="deleteEntry(${e.id})" class="danger" style="padding:4px 8px;font-size:0.78rem;">Delete</button></td>
+          <td style="color:var(--muted);">${escapeHtml(e.note || '—')}</td>
+          <td style="text-align:right;font-weight:700;font-variant-numeric:tabular-nums;">${fmtINR(e.amount)}</td>
+          <td>
+            <div class="row-actions">
+              <button type="button" onclick="editEntry(${e.id})">Edit</button>
+              <button type="button" onclick="duplicateEntry(${e.id})">Clone</button>
+              <button type="button" onclick="deleteEntry(${e.id})">Delete</button>
+            </div>
+          </td>
         </tr>
       `).join('');
     }
 
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({ '&':'&','<':'<','>':'>','"':'"',"'":''' }[m]));
+    function resetForm() {
+      editingId = null;
+      document.getElementById('formHeading').textContent = 'Add Entry';
+      document.getElementById('submitBtn').textContent = 'Add Entry';
+      document.getElementById('cancelEditBtn').style.display = 'none';
+      document.getElementById('entryForm').reset();
+      document.getElementById('dateInput').value = new Date().toISOString().slice(0, 10);
     }
+
+    window.editEntry = function(id) {
+      const target = entries.find(e => e.id === id);
+      if (!target) return;
+      editingId = id;
+      document.getElementById('formHeading').textContent = 'Edit Entry';
+      document.getElementById('submitBtn').textContent = 'Save Changes';
+      document.getElementById('cancelEditBtn').style.display = 'inline-flex';
+      document.getElementById('dateInput').value = target.date;
+      document.getElementById('typeInput').value = target.type;
+      document.getElementById('bucketInput').value = target.bucket;
+      document.getElementById('categoryInput').value = target.category;
+      document.getElementById('amountInput').value = target.amount;
+      document.getElementById('noteInput').value = target.note || '';
+      document.getElementById('categoryInput').focus();
+    };
+
+    window.duplicateEntry = function(id) {
+      const target = entries.find(e => e.id === id);
+      if (!target) return;
+      entries.unshift({ ...target, id: Date.now() });
+      saveEntries();
+      render();
+      showToast('Entry duplicated');
+    };
 
     window.deleteEntry = function(id) {
       entries = entries.filter(e => e.id !== id);
-      saveEntries(entries);
+      if (editingId === id) resetForm();
+      saveEntries();
       render();
+      showToast('Entry deleted');
     };
 
     document.getElementById('dateInput').value = new Date().toISOString().slice(0, 10);
@@ -312,8 +871,7 @@
       ev.preventDefault();
       const type = document.getElementById('typeInput').value;
       const bucket = type === 'Income' ? 'Income' : document.getElementById('bucketInput').value;
-      const entry = {
-        id: Date.now(),
+      const payload = {
         date: document.getElementById('dateInput').value,
         type,
         bucket,
@@ -321,30 +879,118 @@
         amount: Number(document.getElementById('amountInput').value),
         note: document.getElementById('noteInput').value.trim()
       };
-      entries.unshift(entry);
-      saveEntries(entries);
-      ev.target.reset();
-      document.getElementById('dateInput').value = new Date().toISOString().slice(0, 10);
+
+      if (editingId !== null) {
+        entries = entries.map(e => e.id === editingId ? { ...e, ...payload } : e);
+        showToast('Entry updated');
+      } else {
+        entries.unshift({ id: Date.now(), ...payload });
+        showToast('Entry added');
+      }
+
+      saveEntries();
+      resetForm();
       render();
     });
 
-    document.getElementById('filterBucket').addEventListener('change', render);
+    document.getElementById('cancelEditBtn').addEventListener('click', resetForm);
 
-    document.getElementById('resetDemoBtn').addEventListener('click', () => {
-      entries = [...DEMO_ENTRIES];
-      saveEntries(entries);
-      render();
+    document.querySelectorAll('[data-preset]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const preset = JSON.parse(btn.dataset.preset);
+        entries.unshift({
+          id: Date.now(),
+          date: new Date().toISOString().slice(0, 10),
+          ...preset
+        });
+        saveEntries();
+        render();
+        showToast(`Added ${preset.category}`);
+      });
+    });
+
+    ['searchInput', 'typeFilter', 'bucketFilter'].forEach(id => {
+      document.getElementById(id).addEventListener('input', render);
+      document.getElementById(id).addEventListener('change', render);
+    });
+
+    document.getElementById('copySummaryBtn').addEventListener('click', async () => {
+      const inc = entries.filter(e => e.type === 'Income').reduce((s, e) => s + Number(e.amount), 0);
+      const exp = entries.filter(e => e.type === 'Expense').reduce((s, e) => s + Number(e.amount), 0);
+      const text = `RupeeFlow Summary\nIncome: ${fmtINR(inc)}\nExpenses: ${fmtINR(exp)}\nNet Balance: ${fmtINR(inc - exp)}\nEntries: ${entries.length}`;
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('Summary copied');
+      } catch {
+        showToast('Clipboard blocked');
+      }
     });
 
     document.getElementById('exportCsvBtn').addEventListener('click', () => {
-      const header = ['id','date','type','bucket','category','amount','note'];
-      const rows = entries.map(e => header.map(k => `"${String(e[k] ?? '').replace(/"/g, '""')}"`).join(','));
-      const blob = new Blob([[header.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const cols = ['id', 'date', 'type', 'bucket', 'category', 'amount', 'note'];
+      const csv = [cols.join(','), ...entries.map(e => cols.map(c => `"${String(e[c] ?? '').replace(/"/g, '""')}"`).join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'rupeeflow-entries.csv';
+      a.href = url;
+      a.download = 'rupeeflow-monochrome.csv';
       a.click();
-      URL.revokeObjectURL(a.href);
+      URL.revokeObjectURL(url);
+      showToast('CSV exported');
+    });
+
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(entries, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'rupeeflow-backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('JSON backup saved');
+    });
+
+    document.getElementById('importJsonInput').addEventListener('change', async (ev) => {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        if (!Array.isArray(data)) throw new Error('Invalid format');
+        entries = data.map((item, i) => ({
+          id: Number(item.id) || Date.now() + i,
+          date: String(item.date || new Date().toISOString().slice(0, 10)),
+          type: item.type === 'Income' ? 'Income' : 'Expense',
+          bucket: ['Needs', 'Wants', 'Savings', 'Income'].includes(item.bucket) ? item.bucket : 'Needs',
+          category: String(item.category || 'General'),
+          amount: Math.max(0, Number(item.amount) || 0),
+          note: String(item.note || '')
+        }));
+        saveEntries();
+        resetForm();
+        render();
+        showToast('JSON imported');
+      } catch {
+        showToast('Invalid JSON file');
+      }
+      ev.target.value = '';
+    });
+
+    document.getElementById('printBtn').addEventListener('click', () => window.print());
+
+    document.getElementById('resetDemoBtn').addEventListener('click', () => {
+      entries = [...DEMO_ENTRIES];
+      saveEntries();
+      resetForm();
+      render();
+      showToast('Demo data restored');
+    });
+
+    document.getElementById('clearAllBtn').addEventListener('click', () => {
+      entries = [];
+      saveEntries();
+      resetForm();
+      render();
+      showToast('All entries cleared');
     });
 
     render();
