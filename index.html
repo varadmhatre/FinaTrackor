@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#005C55" />
+  <title>RupeeFlow — Minimal Finance Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&family=Space+Grotesk:wght@600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F1F4F6; --surface: #FFFFFF; --surface-low: #EBEEF0; --ink: #181C1E;
+      --muted: #3E4947; --border: #BDC9C6; --primary: #005C55; --primary-ink: #FFFFFF;
+      --danger: #BA0035; --ok: #0F766E; --radius: 20px;
+    }
+    .dark {
+      --bg: #101416; --surface: #181C1E; --surface-low: #262B2C; --ink: #E0E3E5;
+      --muted: #BDC9C6; --border: #3E4947; --primary: #80D5CB; --primary-ink: #003733;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Instrument Sans', system-ui, sans-serif; background: var(--bg); color: var(--ink); }
+    .headline { font-family: 'Space Grotesk', sans-serif; }
+    .mono { font-family: 'Space Mono', monospace; font-variant-numeric: tabular-nums; }
+    .shell { max-width: 1360px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: 250px 1fr; gap: 20px; align-items: start; }
+    .rail, .card { background: var(--surface); border: 1px solid color-mix(in srgb, var(--border) 45%, transparent); border-radius: var(--radius); padding: 18px; box-shadow: 0 8px 30px rgba(24,28,30,0.04); }
+    .rail { position: sticky; top: 20px; display: flex; flex-direction: column; gap: 12px; }
+    .nav-btn { width: 100%; border: 0; background: transparent; color: var(--muted); padding: 10px 14px; border-radius: 999px; display: flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 500; text-align: left; }
+    .nav-btn.active { background: var(--primary); color: var(--primary-ink); }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    input, select, button.btn { font: inherit; border-radius: 12px; border: 1px solid var(--border); padding: 9px 12px; background: var(--surface); color: var(--ink); }
+    button.btn.primary { background: var(--primary); color: var(--primary-ink); border-color: var(--primary); font-weight: 600; cursor: pointer; }
+    button.btn { cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid color-mix(in srgb, var(--border) 40%, transparent); font-size: 14px; }
+    .bar { height: 8px; background: var(--surface-low); border-radius: 999px; overflow: hidden; margin-top: 6px; }
+    .bar > i { display: block; height: 100%; background: var(--primary); }
+    .hidden { display: none !important; }
+    @media (max-width: 900px) { .shell { grid-template-columns: 1fr; } .rail { position: static; } }
+    @media print { .rail, .no-print { display: none !important; } .shell { grid-template-columns: 1fr; padding: 0; } .card { box-shadow: none; border: 0; } }
+  </style>
+</head>
+<body>
+  <div id="authModal" class="card" style="max-width:420px;margin:80px auto;">
+    <h2 class="headline" style="margin:0 0 6px;">RupeeFlow Login</h2>
+    <p style="margin:0 0 14px;color:var(--muted);font-size:14px;">New users automatically get a tab in your Google Sheet (or local mode if offline).</p>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <input id="authUser" placeholder="Username (e.g. varad)" />
+      <input id="authPass" type="password" placeholder="Password" />
+      <input id="sheetUrl" placeholder="Apps Script /exec URL (optional)" />
+      <button class="btn primary" onclick="handleLogin()">Continue</button>
+    </div>
+  </div>
+
+  <div id="appShell" class="shell hidden">
+    <aside class="rail">
+      <div class="row" style="justify-content:space-between;">
+        <strong class="headline">RupeeFlow</strong>
+        <span id="userBadge" class="mono" style="font-size:12px;color:var(--muted);"></span>
+      </div>
+      <nav id="nav">
+        <button class="nav-btn active" data-tab="overview">Overview</button>
+        <button class="nav-btn" data-tab="goals">Savings Goals</button>
+        <button class="nav-btn" data-tab="yearly">Yearly Summary</button>
+        <button class="nav-btn" data-tab="csv">CSV Import</button>
+      </nav>
+      <div class="row no-print" style="margin-top:8px;">
+        <button class="btn" onclick="toggleTheme()">Theme</button>
+        <button class="btn" onclick="window.print()">Print Report</button>
+        <button class="btn" onclick="logout()">Logout</button>
+      </div>
+    </aside>
+
+    <main style="display:flex;flex-direction:column;gap:16px;">
+      <section class="card">
+        <div class="row" style="justify-content:space-between;">
+          <h1 class="headline" style="margin:0;font-size:22px;">Monthly Overview</h1>
+          <input type="month" id="monthPicker" onchange="render()" />
+        </div>
+        <div class="grid-4" style="margin-top:14px;" id="kpis"></div>
+        <div class="grid-4" style="margin-top:14px;" id="buckets"></div>
+      </section>
+
+      <section id="tab-overview" class="card no-print">
+        <h3 class="headline" style="margin:0 0 10px;">Log Transaction</h3>
+        <form class="row" onsubmit="addTx(event)">
+          <input type="date" id="txDate" required />
+          <select id="txType"><option value="expense">Expense</option><option value="income">Income</option></select>
+          <select id="txBucket"><option value="needs">Needs (50%)</option><option value="wants">Wants (30%)</option><option value="savings">Savings (20%)</option></select>
+          <input id="txCat" placeholder="Category" value="Hostel/Mess" required />
+          <input type="number" id="txAmt" placeholder="₹ Amount" min="1" step="0.01" required />
+          <input id="txNote" placeholder="Note" />
+          <button class="btn primary" type="submit">Add</button>
+        </form>
+        <table><thead><tr><th>Date</th><th>Category</th><th>Bucket</th><th>Note</th><th>Amount</th><th></th></tr></thead><tbody id="txBody"></tbody></table>
+      </section>
+
+      <section id="tab-goals" class="card hidden">
+        <h3 class="headline" style="margin:0 0 10px;">Savings Goals (Linked to Transactions)</h3>
+        <form class="row" onsubmit="addGoal(event)">
+          <input id="goalName" placeholder="Goal (e.g. Emergency Fund)" required />
+          <input type="number" id="goalTarget" placeholder="Target ₹" min="100" required />
+          <button class="btn primary" type="submit">Create Goal</button>
+        </form>
+        <div id="goalsList" style="margin-top:12px;display:grid;gap:10px;"></div>
+      </section>
+
+      <section id="tab-yearly" class="card hidden">
+        <h3 class="headline" style="margin:0 0 10px;">Yearly Summary</h3>
+        <table><thead><tr><th>Month</th><th>Income</th><th>Expense</th><th>Net</th><th>Savings Rate</th></tr></thead><tbody id="yearlyBody"></tbody></table>
+      </section>
+
+      <section id="tab-csv" class="card hidden">
+        <h3 class="headline" style="margin:0 0 10px;">Bank Statement CSV Import</h3>
+        <p style="margin:0 0 8px;color:var(--muted);font-size:13px;">Format: <code>date,type,bucket,category,amount,note</code></p>
+        <textarea id="csvInput" rows="5" style="width:100%;border-radius:12px;padding:10px;" placeholder="2026-12-05,expense,needs,Travel,240,Local train pass"></textarea>
+        <button class="btn primary" style="margin-top:8px;" onclick="importCsv()">Import Rows</button>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const INR = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
+    let state = { user: null, apiUrl: '', tx: [], goals: [] };
+
+    async function sha256(str) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+      return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function storageKey(u) { return 'rupeeflow_' + u; }
+
+    async function handleLogin() {
+      const u = authUser.value.trim().toLowerCase();
+      const p = authPass.value.trim();
+      if (!u || !p) return;
+      const hash = await sha256(p);
+      const saved = JSON.parse(localStorage.getItem(storageKey(u)) || 'null');
+      if (saved && saved.hash && saved.hash !== hash) return alert('Wrong password for local cache.');
+      state = { user: u, apiUrl: sheetUrl.value.trim(), tx: saved?.tx || [], goals: saved?.goals || [] };
+      localStorage.setItem(storageKey(u), JSON.stringify({ hash, tx: state.tx, goals: state.goals }));
+
+      if (state.apiUrl) {
+        try {
+          const res = await fetch(state.apiUrl, {
+            method: 'POST', redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'login', username: u, password: hash })
+          }).then(r => r.json());
+          if (res.ok && Array.isArray(res.transactions) && res.transactions.length) state.tx = res.transactions;
+        } catch (e) { console.warn('Sheet sync skipped:', e); }
+      }
+      authModal.classList.add('hidden');
+      appShell.classList.remove('hidden');
+      userBadge.textContent = '@' + u;
+      txDate.value = new Date().toISOString().slice(0, 10);
+      monthPicker.value = new Date().toISOString().slice(0, 7);
+      render();
+    }
+
+    function logout() { location.reload(); }
+    function toggleTheme() { document.documentElement.classList.toggle('dark'); }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      ['overview', 'goals', 'yearly', 'csv'].forEach(t => document.getElementById('tab-' + t).classList.toggle('hidden', t !== btn.dataset.tab));
+    }));
+
+    function save() {
+      const prev = JSON.parse(localStorage.getItem(storageKey(state.user)) || '{}');
+      localStorage.setItem(storageKey(state.user), JSON.stringify({ ...prev, tx: state.tx, goals: state.goals }));
+      if (state.apiUrl) {
+        fetch(state.apiUrl, {
+          method: 'POST', redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'saveAll', username: state.user, password: prev.hash || '', transactions: state.tx })
+        }).catch(() => {});
+      }
+      render();
+    }
+
+    function addTx(e) {
+      e.preventDefault();
+      state.tx.unshift({
+        id: crypto.randomUUID(), date: txDate.value, type: txType.value,
+        bucket: txType.value === 'income' ? 'income' : txBucket.value,
+        category: txCat.value.trim(), amount: Number(txAmt.value), note: txNote.value.trim()
+      });
+      txAmt.value = ''; txNote.value = '';
+      save();
+    }
+
+    function delTx(id) { state.tx = state.tx.filter(t => t.id !== id); save(); }
+
+    function addGoal(e) {
+      e.preventDefault();
+      state.goals.push({ id: crypto.randomUUID(), name: goalName.value.trim(), target: Number(goalTarget.value), saved: 0 });
+      goalName.value = ''; goalTarget.value = '';
+      save();
+    }
+
+    function contributeGoal(id) {
+      const amt = Number(prompt('Amount in ₹ to contribute (negative to withdraw):'));
+      if (!amt) return;
+      const g = state.goals.find(x => x.id === id);
+      if (!g) return;
+      g.saved = Math.max(0, g.saved + amt);
+      state.tx.unshift({
+        id: crypto.randomUUID(), date: new Date().toISOString().slice(0, 10),
+        type: amt > 0 ? 'expense' : 'income', bucket: 'savings',
+        category: 'Goal: ' + g.name, amount: Math.abs(amt), note: 'Linked savings goal transfer'
+      });
+      save();
+    }
+
+    function importCsv() {
+      const lines = csvInput.value.trim().split(/\r?\n/).filter(Boolean);
+      for (const line of lines) {
+        const [date, type, bucket, category, amount, ...rest] = line.split(',');
+        const num = Number(amount);
+        if (!date || !num) continue;
+        state.tx.unshift({
+          id: crypto.randomUUID(), date: date.trim(),
+          type: (type || 'expense').trim().toLowerCase() === 'income' ? 'income' : 'expense',
+          bucket: (bucket || 'needs').trim().toLowerCase(),
+          category: (category || 'Imported').trim(), amount: Math.abs(num), note: rest.join(',').trim()
+        });
+      }
+      csvInput.value = '';
+      save();
+    }
+
+    function render() {
+      const m = monthPicker.value || new Date().toISOString().slice(0, 7);
+      const monthTx = state.tx.filter(t => t.date.startsWith(m));
+      const inc = monthTx.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+      const exp = monthTx.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+      const net = inc - exp;
+      const rate = inc ? Math.max(0, Math.round((net / inc) * 100)) : 0;
+
+      kpis.innerHTML = [
+        ['Income', INR.format(inc)], ['Expenses', INR.format(exp)],
+        ['Net', INR.format(net)], ['Savings Rate', rate + '%']
+      ].map(([l, v]) => `<div class="card" style="padding:12px;"><div style="font-size:12px;color:var(--muted);">${l}</div><div class="mono" style="font-size:20px;font-weight:700;">${v}</div></div>`).join('');
+
+      const bSum = { needs: 0, wants: 0, savings: 0 };
+      monthTx.filter(t => t.type === 'expense').forEach(t => { bSum[t.bucket] = (bSum[t.bucket] || 0) + t.amount; });
+      buckets.innerHTML = [['needs', 'Needs (50%)', 0.5], ['wants', 'Wants (30%)', 0.3], ['savings', 'Savings (20%)', 0.2]].map(([k, label, target]) => {
+        const pct = inc ? Math.min(100, Math.round(((bSum[k] || 0) / (inc * target)) * 100)) : 0;
+        return `<div class="card" style="padding:12px;"><div class="row" style="justify-content:space-between;"><span>${label}</span><span class="mono">${INR.format(bSum[k] || 0)}</span></div><div class="bar"><i style="width:${pct}%"></i></div></div>`;
+      }).join('');
+
+      txBody.innerHTML = monthTx.map(t => `<tr><td class="mono">${t.date}</td><td>${t.category}</td><td>${t.bucket}</td><td>${t.note || ''}</td><td class="mono" style="color:${t.type==='income'?'var(--ok)':'var(--danger)'}">${INR.format(t.amount)}</td><td><button class="btn" onclick="delTx('${t.id}')">×</button></td></tr>`).join('');
+
+      goalsList.innerHTML = state.goals.map(g => {
+        const pct = Math.min(100, Math.round((g.saved / g.target) * 100));
+        return `<div class="card" style="padding:12px;"><div class="row" style="justify-content:space-between;"><strong>${g.name}</strong><span class="mono">${INR.format(g.saved)} / ${INR.format(g.target)} (${pct}%)</span></div><div class="bar"><i style="width:${pct}%"></i></div><button class="btn" style="margin-top:8px;" onclick="contributeGoal('${g.id}')">+/- Transfer</button></div>`;
+      }).join('');
+
+      const yr = m.slice(0, 4);
+      yearlyBody.innerHTML = Array.from({ length: 12 }, (_, i) => {
+        const key = `${yr}-${String(i + 1).padStart(2, '0')}`;
+        const rows = state.tx.filter(t => t.date.startsWith(key));
+        const yInc = rows.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+        const yExp = rows.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+        const yNet = yInc - yExp;
+        return `<tr><td class="mono">${key}</td><td class="mono">${INR.format(yInc)}</td><td class="mono">${INR.format(yExp)}</td><td class="mono">${INR.format(yNet)}</td><td class="mono">${yInc ? Math.round((yNet / yInc) * 100) : 0}%</td></tr>`;
+      }).join('');
+    }
+  </script>
+</body>
+</html>
