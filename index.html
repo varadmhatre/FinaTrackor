@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rupee Flow</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A personal finance tracker with budgets, goals, a 50/30/20 check and monthly trends. Data stays in your browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Instrument+Sans:wght@400;500;600&family=Space+Mono:wght@400;700&family=Material+Symbols+Outlined:wght,FILL@400,0..1&display=block" rel="stylesheet">
+<style>
+:root{--paper:#F4F4F4;--card:#FFFFFF;--low:#F0F0F0;--ink:#111111;--muted:#555555;--line:#CFCFCF;--pri:#111111;--onpri:#FFFFFF;--inc:#111111;--exp:#6B6B6B;--need:#111111;--want:#7A7A7A;--save:#BDBDBD;--okbg:#E8E8E8;--okfg:#111111;color-scheme:light}
+:root[data-theme="dark"]{--paper:#0A0A0A;--card:#141414;--low:#1C1C1C;--ink:#F2F2F2;--muted:#A8A8A8;--line:#333333;--pri:#F2F2F2;--onpri:#0A0A0A;--inc:#F2F2F2;--exp:#9A9A9A;--need:#F2F2F2;--want:#9A9A9A;--save:#555555;--okbg:#242424;--okfg:#F2F2F2;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 14px/21px "Instrument Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+h1,h2{font-family:"Space Grotesk",system-ui,sans-serif;margin:0;color:var(--ink)}
+h1{font-size:28px;line-height:34px;font-weight:600;letter-spacing:-.25px}
+h2{font-size:20px;line-height:28px;font-weight:600;letter-spacing:-.1px;margin-bottom:12px}
+.mono,td.amt,.cat em{font-family:"Space Mono",ui-monospace,monospace}
+.material-symbols-outlined{font-family:"Material Symbols Outlined";font-weight:400;font-style:normal;font-size:20px;line-height:1;display:inline-block;width:1em;height:1em;overflow:hidden;white-space:nowrap;vertical-align:middle;font-feature-settings:"liga"}
+.shell{max-width:1440px;margin:0 auto;padding:16px;display:grid;gap:24px;grid-template-columns:1fr;align-items:start}
+@media(min-width:1024px){.shell{padding:24px;grid-template-columns:248px minmax(0,1fr)}.rail{position:sticky;top:24px}}
+.card,.rail{background:var(--card);border:1px solid color-mix(in srgb,var(--line) 40%,transparent);border-radius:24px;padding:24px;box-shadow:0 8px 30px rgba(24,28,30,.04)}
+.rail{padding:16px;display:flex;flex-direction:column;gap:24px}
+.brand{display:flex;align-items:center;gap:10px;font:600 20px "Space Grotesk",sans-serif}
+.logo{width:32px;height:32px;border-radius:20px;background:var(--pri);color:var(--onpri);display:flex;align-items:center;justify-content:center}
+.pill,.pillbox{border-radius:9999px;background:var(--low);color:var(--muted);font:400 12px "Space Mono",monospace;padding:4px 10px;border:0;width:auto}
+.pillbox{display:inline-flex;gap:8px;align-items:center;font:500 12px "Instrument Sans",sans-serif;padding:8px 16px;background:var(--card);border:1px solid color-mix(in srgb,var(--line) 40%,transparent);color:var(--ink)}
+.pillbox b{font:400 14px "Space Mono",monospace;color:var(--pri)}
+nav{display:flex;flex-direction:column;gap:4px}
+@media(max-width:1023px){nav{flex-direction:row;overflow-x:auto}.rail{gap:14px}}
+nav button{display:flex;align-items:center;gap:12px;padding:10px 16px;border:0;background:none;color:var(--muted);font-weight:600;text-align:left;white-space:nowrap}
+nav button:hover{background:var(--low);color:var(--ink)}
+nav button[aria-current="page"]{background:var(--pri);color:var(--onpri)}
+.railsum{background:var(--low);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+.railsum b{color:var(--pri);font-size:14px}
+main{display:flex;flex-direction:column;gap:24px;min-width:0}
+main>header{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding:0 4px}
+main>header p{margin:0;color:var(--muted)}
+.grid{display:grid;gap:24px;grid-template-columns:1fr;align-items:stretch}
+@media(min-width:900px){.grid{grid-template-columns:repeat(12,1fr)}.grid>.c8{grid-column:span 8}.grid>.c4{grid-column:span 4}.grid>.c6{grid-column:span 6}}
+.col{display:flex;flex-direction:column;gap:24px;justify-content:space-between}
+.lbl{font-size:12px;font-weight:500;color:var(--muted);display:block}
+.sm{margin:0;font-size:13px;color:var(--muted)}
+.hero{display:flex;flex-wrap:wrap;align-items:baseline;gap:16px;margin-top:4px}
+.hero h2{font:700 44px/52px "Space Grotesk",sans-serif;letter-spacing:-.5px;margin:0}
+@media(max-width:600px){.hero h2{font-size:32px;line-height:38px}}
+.badge{border-radius:9999px;background:var(--okbg);color:var(--okfg);padding:2px 10px;font-size:12px;font-weight:500}
+.wells{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:16px}
+.well{background:var(--low);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:4px}
+.well b{font-size:22px;font-weight:700;line-height:30px}
+.inc{color:var(--inc)}.exp{color:var(--exp)}
+input,select,button{font:inherit;color:inherit}
+input,select{background:var(--low);border:1px solid color-mix(in srgb,var(--line) 60%,transparent);border-radius:12px;padding:9px 14px;width:100%}
+input:focus,select:focus{outline:none;border-color:var(--pri);box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 20%,transparent)}
+button{cursor:pointer;border:1px solid color-mix(in srgb,var(--line) 60%,transparent);background:var(--card);border-radius:9999px;padding:9px 18px;font-weight:600}
+button:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+button.primary,.cta{background:var(--pri);color:var(--onpri);border-color:var(--pri);display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%}
+form{display:grid;gap:12px}
+label{font-size:12px;font-weight:500;display:grid;gap:4px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--low);padding:4px;border-radius:9999px}
+.seg button{border:0;background:none;padding:6px}
+.seg button[aria-pressed="true"]{background:var(--card);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.row-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.row-actions button{padding:7px 14px;font-size:13px}
+.bar{display:flex;height:30px;border-radius:9999px;overflow:hidden;background:var(--low);margin:6px 0 4px}
+.bar span{display:block;height:100%;transition:width .24s cubic-bezier(.2,0,0,1)}
+.bar-label{font-size:12px;color:var(--muted);display:flex;justify-content:space-between}
+.legend{display:grid;gap:10px;margin-top:14px}
+.legend div{border-left:4px solid;padding-left:10px;font-size:13px}.legend b{display:block}
+.verdict{margin:12px 0 0;font-size:13px;color:var(--muted)}
+.track{background:var(--low);border-radius:9999px}
+.cat{display:grid;grid-template-columns:110px 1fr 84px;gap:10px;align-items:center;font-size:13px;margin:8px 0}
+.cat i{display:block;height:10px;border-radius:9999px}.cat em{font-style:normal;text-align:right;font-size:12px}
+.bud{grid-template-columns:110px 1fr 100px}.bud small{color:var(--muted);font-size:12px}
+.goal{margin-bottom:18px}.goal i{display:block;height:10px;border-radius:9999px;background:var(--ink)}.goal .track{margin:6px 0 4px}
+.gadd{display:flex;gap:8px;margin-top:8px}.gadd input{min-width:0}
+svg.chart{width:100%;height:auto;display:block;background:color-mix(in srgb,var(--low) 50%,transparent);border-radius:20px;padding:8px}
+.chart text{font-family:"Space Mono",monospace}
+.key{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:8px}.key i{display:inline-block;width:10px;height:10px;border-radius:9999px;margin-right:6px}
+.tbl-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:500;color:var(--muted);font-size:12px;border-bottom:1px solid var(--line);padding:6px 4px}
+td{padding:10px 4px;border-bottom:1px solid color-mix(in srgb,var(--line) 40%,transparent);vertical-align:top}
+td.amt{text-align:right;font-weight:700;white-space:nowrap}
+.del{border:0;background:none;color:var(--muted);padding:2px 8px;font-size:16px;width:auto}
+.empty{color:var(--muted);padding:8px 0}
+ul.recent{list-style:none;margin:0;padding:0}
+.recent li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 30%,transparent)}
+.recent p{margin:0}.recent small{color:var(--muted);font-size:12px}
+.arow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.note{font-size:12px;color:var(--muted);margin:0 4px}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="rail">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+    <span class="brand">Rupee Flow</span>
+    <input type="month" id="month" class="pill" aria-label="Month">
+  </div>
+  <button class="cta" id="cta" type="button"><span class="material-symbols-outlined" aria-hidden="true">add</span>Log transaction</button>
+  <nav aria-label="Primary">
+    <button data-view="overview" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">dashboard</span>Overview</button>
+    <button data-view="transactions"><span class="material-symbols-outlined" aria-hidden="true">receipt_long</span>Transactions</button>
+    <button data-view="accounts"><span class="material-symbols-outlined" aria-hidden="true">account_balance_wallet</span>Accounts</button>
+    <button data-view="budgets"><span class="material-symbols-outlined" aria-hidden="true">pie_chart</span>Budgets</button>
+    <button data-view="goals"><span class="material-symbols-outlined" aria-hidden="true">savings</span>Goals</button>
+    <button data-view="settings"><span class="material-symbols-outlined" aria-hidden="true">settings</span>Settings</button>
+  </nav>
+  <div class="railsum" id="railsum"></div>
+  <button id="theme" type="button"><span class="material-symbols-outlined" aria-hidden="true">contrast</span> Light / dark</button>
+</aside>
+
+<main>
+  <header>
+    <div><h1 id="title">Overview</h1><p id="sub"></p></div>
+    <span class="pillbox"><span class="material-symbols-outlined" aria-hidden="true" style="color:var(--pri)">account_balance</span><span id="leftlbl">Left to spend:</span><b id="left"></b></span>
+  </header>
+
+  <section class="view grid" id="v-overview">
+    <article class="card" style="grid-column:1/-1"><h2>Accounts</h2><div class="wells" id="accts"></div></article>
+    <article class="card c8 col">
+      <div><span class="lbl">Total balance</span><div class="hero"><h2 id="hero"></h2><span class="badge" id="badge"></span></div></div>
+      <div class="wells" id="stats"></div>
+      <div><span class="lbl">6-month cash flow</span><div id="trend"></div></div>
+    </article>
+    <article class="card c4">
+      <h2>Quick log</h2>
+      <form id="form">
+        <div class="seg" role="group" aria-label="Type"><button type="button" id="t-exp" aria-pressed="true">Expense</button><button type="button" id="t-inc" aria-pressed="false">Income</button></div>
+        <label>Amount (₹)<input type="number" id="amount" min="1" step="0.01" required inputmode="decimal"></label>
+        <label>Account<select id="acct"></select></label>
+        <label>Category<select id="category"></select></label>
+        <div class="gadd" id="newcat" hidden style="margin:0"><input id="ncname" placeholder="Category name" maxlength="24" aria-label="New category name"><select id="ncbucket" aria-label="Bucket" style="max-width:110px"><option value="need">Need</option><option value="want" selected>Want</option><option value="save">Savings</option></select><button type="button" id="ncadd">Add</button></div>
+        <label>Date<input type="date" id="date" required></label>
+        <label>Note (optional)<input type="text" id="note" maxlength="60" list="memo" autocomplete="off"><datalist id="memo"></datalist></label>
+        <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="repeat" style="width:auto">Repeat every month</label>
+        <button class="primary" id="submit" type="submit">Add transaction</button>
+      </form>
+    </article>
+    <article class="card c4" id="rule"></article>
+    <article class="card c4"><h2>Where the money went</h2><div id="donut"></div><div id="cats"></div></article>
+    <article class="card c4"><h2>Recent activity</h2><ul class="recent" id="recent"></ul></article>
+    <article class="card c4"><h2>Spending insights</h2><div id="insights"></div></article>
+  </section>
+
+  <section class="view grid" id="v-transactions" hidden>
+    <article class="card" style="grid-column:1/-1">
+      <h2>All transactions</h2>
+      <label style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><input type="checkbox" id="fall" style="width:auto">Show all months (full history)</label>
+      <div class="gadd" style="margin:0 0 10px"><input id="fq" placeholder="Search notes or category" aria-label="Search transactions"><select id="fcat" aria-label="Filter by category" style="max-width:190px"></select></div>
+      <div class="tbl-wrap" id="list"></div>
+    </article>
+    <article class="card" style="grid-column:1/-1"><h2>Repeating transactions</h2><div id="rules"></div></article>
+  </section>
+
+  <section class="view grid" id="v-budgets" hidden>
+    <article class="card c6"><h2>Monthly budgets</h2><div id="budgets"></div></article>
+  </section>
+
+  <section class="view grid" id="v-accounts" hidden>
+    <article class="card" style="grid-column:1/-1"><h2>Your accounts</h2><p class="sm">Add any account you use: cash, bank, savings, GPay and so on. Balance = opening balance + income − expenses.</p><div id="acctlist"></div></article>
+  </section>
+
+  <section class="view grid" id="v-settings" hidden>
+    <article class="card c6"><h2>Your data</h2>
+      <div class="row-actions"><button id="csv">Download CSV</button><button id="backup">Backup</button><button id="restore">Restore</button><input type="file" id="file" accept=".json" hidden><button id="sample">Load sample data</button><button id="clear">Clear all</button></div>
+      <p class="sm">Backup saves everything to a file you can restore on another device.</p></article>
+    <article class="card c6"><h2>Sync phone and laptop</h2>
+      <p class="sm">Optional. Keeps your devices in step using a secret Gist in your own GitHub account. Create a classic token with only the “gist” scope at github.com/settings/tokens, then paste the same token on each device.</p>
+      <label style="margin-top:12px">GitHub token<input type="password" id="stoken" autocomplete="off" placeholder="ghp_…"></label>
+      <div class="row-actions" style="margin-top:12px"><button class="primary" id="ssave" style="width:auto">Save &amp; sync</button><button id="snow">Sync now</button><button id="soff">Turn off</button></div>
+      <p class="sm" id="syncmsg"></p></article>
+    <article class="card c6"><h2>Your categories</h2><div id="custom"></div></article>
+  </section>
+
+  <section class="view grid" id="v-goals" hidden>
+    <article class="card c6"><h2>Savings goals</h2><div id="goals"></div></article>
+  </section>
+
+  <p class="note">Your data is saved only in this browser (localStorage). Nothing is uploaded anywhere.</p>
+</main>
+</div>
+<script type="application/json" id="seed">{"v":1,"tx":[{"id":"u653635268203","type":"expense","amount":1.0,"category":"Other","date":"2026-06-19","note":"Rahul Mhatre","acct":"a_gpay"},{"id":"u653671776331","type":"expense","amount":150.0,"category":"Other","date":"2026-06-19","note":"Darshil Jayesh Patil","acct":"a_gpay"},{"id":"u617108253499","type":"expense","amount":604.0,"category":"Shopping","date":"2026-06-20","note":"Amazon Pay","acct":"a_gpay"},{"id":"u617118102756","type":"expense","amount":371.0,"category":"Food & groceries","date":"2026-06-20","note":"Blinkit","acct":"a_gpay"},{"id":"u617151241472","type":"expense","amount":10.0,"category":"Food & groceries","date":"2026-06-20","note":"Shree Sai Samarth Store","acct":"a_gpay"},{"id":"u653787687205","type":"expense","amount":45.0,"category":"Entertainment","date":"2026-06-20","note":"Valve Corporation","acct":"a_gpay"},{"id":"u653873832280","type":"expense","amount":200.0,"category":"Eating out","date":"2026-06-21","note":"Souffle Tarapur","acct":"a_gpay"},{"id":"u103520149468","type":"expense","amount":99.0,"category":"Entertainment","date":"2026-06-22","note":"Spotify India Pvt Ltd","acct":"a_gpay"},{"id":"u653948681848","type":"expense","amount":30.0,"category":"Other","date":"2026-06-22","note":"Rajendra Pandurang Kashikar","acct":"a_gpay"},{"id":"u617575088353","type":"expense","amount":183.0,"category":"Food & groceries","date":"2026-06-24","note":"Blinkit","acct":"a_gpay"},{"id":"u654267952608","type":"expense","amount":157.0,"category":"Food & groceries","date":"2026-06-25","note":"Blinkit","acct":"a_gpay"},{"id":"u617711237551","type":"expense","amount":80.0,"category":"Other","date":"2026-06-26","note":"Aarine Foundation 5","acct":"a_gpay"},{"id":"u617750623268","type":"expense","amount":38.8,"category":"Transport","date":"2026-06-26","note":"Indian Railways UTS","acct":"a_gpay"},{"id":"u617775113034","type":"expense","amount":19.4,"category":"Transport","date":"2026-06-26","note":"Indian Railways UTS","acct":"a_gpay"},{"id":"u617799344370","type":"expense","amount":822.16,"category":"Eating out","date":"2026-06-26","note":"Burger King","acct":"a_gpay"},{"id":"u654546871612","type":"expense","amount":19.4,"category":"Transport","date":"2026-06-28","note":"Indian Railways UTS","acct":"a_gpay"},{"id":"u654805472206","type":"expense","amount":30.0,"category":"Food & groceries","date":"2026-07-01","note":"Blinkit","acct":"a_gpay"},{"id":"u654886997990","type":"expense","amount":217.0,"category":"Food & groceries","date":"2026-07-01","note":"Blinkit","acct":"a_gpay"},{"id":"u618551521068","type":"expense","amount":268.0,"category":"Food & groceries","date":"2026-07-04","note":"Blinkit","acct":"a_gpay"},{"id":"u618559850870","type":"expense","amount":150.0,"category":"Other","date":"2026-07-04","note":"Jagruti Mhatre","acct":"a_gpay"},{"id":"u618564875604","type":"expense","amount":50.0,"category":"Other","date":"2026-07-04","note":"Rajendra Pandurang Kashikar","acct":"a_gpay"},{"id":"u655249059187","type":"expense","amount":50.0,"category":"Food & groceries","date":"2026-07-05","note":"Pooja General Store","acct":"a_gpay"},{"id":"u655260250254","type":"expense","amount":25.0,"category":"Food & groceries","date":"2026-07-05","note":"Alia General Store","acct":"a_gpay"},{"id":"u655530892023","type":"expense","amount":20.0,"category":"Other","date":"2026-07-08","note":"Rajendra Pandurang Kashikar","acct":"a_gpay"},{"id":"u655579089119","type":"expense","amount":150.0,"category":"Other","date":"2026-07-08","note":"Ajay Kumar","acct":"a_gpay"},{"id":"u619069530989","type":"expense","amount":216.0,"category":"Food & groceries","date":"2026-07-09","note":"Blinkit","acct":"a_gpay"},{"id":"u655708334180","type":"expense","amount":20.0,"category":"Education","date":"2026-07-10","note":"Diksha stationary","acct":"a_gpay"},{"id":"u655776073954","type":"expense","amount":369.0,"category":"Shopping","date":"2026-07-10","note":"Flipkart Internet Pvt Ltd","acct":"a_gpay"},{"id":"u655777617133","type":"expense","amount":358.83,"category":"Eating out","date":"2026-07-10","note":"Zomato Ltd","acct":"a_gpay"},{"id":"u655795727092","type":"expense","amount":75.0,"category":"Eating out","date":"2026-07-10","note":"China Town Chinese Corner","acct":"a_gpay"},{"id":"u619206115562","type":"expense","amount":125.0,"category":"Food & groceries","date":"2026-07-11","note":"Daily Needs Super Market","acct":"a_gpay"},{"id":"u655863466895","type":"expense","amount":101.85,"category":"Transport","date":"2026-07-11","note":"Indian Railways UTS","acct":"a_gpay"},{"id":"u619330390733","type":"expense","amount":57.0,"category":"Eating out","date":"2026-07-12","note":"Gokul sweets","acct":"a_gpay"},{"id":"u619349887103","type":"expense","amount":19.4,"category":"Transport","date":"2026-07-12","note":"Indian Railways UTS","acct":"a_gpay"},{"id":"u656093455567","type":"expense","amount":55.0,"category":"Other","date":"2026-07-13","note":"Rajendra Pandurang Kashikar","acct":"a_gpay"},{"id":"u619503742084","type":"expense","amount":409.0,"category":"Food & groceries","date":"2026-07-14","note":"Blinkit","acct":"a_gpay"},{"id":"u619736336770","type":"expense","amount":45.0,"category":"Other","date":"2026-07-16","note":"Shivaramtimmappashetty","acct":"a_gpay"},{"id":"u619770239469","type":"expense","amount":20.0,"category":"Other","date":"2026-07-16","note":"Rajendra Pandurang Kashikar","acct":"a_gpay"},{"id":"u656528171381","type":"expense","amount":180.0,"category":"Other","date":"2026-07-18","note":"Ramesh H Jain","acct":"a_gpay"},{"id":"u620086262117","type":"expense","amount":305.55,"category":"Transport","date":"2026-07-19","note":"Indian Railways UTS","acct":"a_gpay"},{"id":"u656732209061","type":"expense","amount":38.8,"category":"Transport","date":"2026-07-20","note":"Indian Railways UTS","acct":"a_gpay"},{"id":"u620384380458","type":"expense","amount":204.0,"category":"Food & groceries","date":"2026-07-22","note":"Blinkit","acct":"a_gpay"},{"id":"u657079770757","type":"expense","amount":24.0,"category":"Other","date":"2026-07-23","note":"Shivaramtimmappashetty","acct":"a_gpay"},{"id":"u620576021826","type":"expense","amount":60.0,"category":"Other","date":"2026-07-24","note":"Naushad Ahamad","acct":"a_gpay"},{"id":"u620686280845","type":"expense","amount":35.0,"category":"Other","date":"2026-07-25","note":"Rajendra Pandurang Kashikar","acct":"a_gpay"},{"id":"u657406093928","type":"expense","amount":207.0,"category":"Food & groceries","date":"2026-07-27","note":"Blinkit","acct":"a_gpay"},{"id":"u621143478346","type":"expense","amount":90.0,"category":"Other","date":"2026-07-30","note":"Ajay Kumar","acct":"a_gpay"},{"id":"u621174989678","type":"expense","amount":1.0,"category":"Eating out","date":"2026-07-30","note":"Zomato Media Private Limited","acct":"a_gpay"},{"id":"u621348730932","type":"expense","amount":714.2,"category":"Food & groceries","date":"2026-08-01","note":"Amazon Pay Groceries","acct":"a_gpay"},{"id":"u621396639305","type":"expense","amount":684.0,"category":"Shopping","date":"2026-08-01","note":"Flipkart Internet Pvt Ltd","acct":"a_gpay"},{"id":"u621414065701","type":"expense","amount":304.0,"category":"Shopping","date":"2026-08-02","note":"Amazon India","acct":"a_gpay"},{"id":"u621442277735","type":"expense","amount":692.0,"category":"Shopping","date":"2026-08-02","note":"Flipkart","acct":"a_gpay"},{"id":"u621452780330","type":"expense","amount":248.04,"category":"Shopping","date":"2026-08-02","note":"Amazon Pay","acct":"a_gpay"},{"id":"u621476752519","type":"expense","amount":478.62,"category":"Shopping","date":"2026-08-02","note":"Amazon Pay","acct":"a_gpay"},{"id":"u621728792163","type":"expense","amount":19.0,"category":"Bills & recharge","date":"2026-08-05","note":"Jio Prepaid","acct":"a_gpay"},{"id":"u658327001039","type":"expense","amount":221.0,"category":"Food & groceries","date":"2026-08-05","note":"Blinkit","acct":"a_gpay"},{"id":"u622069710310","type":"expense","amount":120.0,"category":"Other","date":"2026-08-08","note":"Darshil Jayesh Patil","acct":"a_gpay"},{"id":"u622144147993","type":"expense","amount":100.0,"category":"Other","date":"2026-08-09","note":"Sudhir Sharma","acct":"a_gpay"},{"id":"u622183681853","type":"expense","amount":10.0,"category":"Other","date":"2026-08-09","note":"Rajendra Pandurang Kashikar","acct":"a_gpay"},{"id":"u658857261919","type":"expense","amount":4.0,"category":"Food & groceries","date":"2026-08-10","note":"Vinayak Stores","acct":"a_gpay"},{"id":"u658891624759","type":"expense","amount":72.0,"category":"Food & groceries","date":"2026-08-10","note":"Vinayak Stores","acct":"a_gpay"},{"id":"u658893855263","type":"expense","amount":30.0,"category":"Other","date":"2026-08-10","note":"Nitesh Gupta","acct":"a_gpay"},{"id":"u622301308601","type":"expense","amount":30.0,"category":"Other","date":"2026-08-11","note":"Mr GANESH PUNJA HATHIYANI","acct":"a_gpay"},{"id":"u622367115010","type":"expense","amount":4.0,"category":"Other","date":"2026-08-11","note":"Mr GANESH PUNJA HATHIYANI","acct":"a_gpay"},{"id":"u622368624726","type":"expense","amount":14.0,"category":"Other","date":"2026-08-11","note":"Raji Ganesh Hathiyan","acct":"a_gpay"},{"id":"u658924297539","type":"expense","amount":140.0,"category":"Other","date":"2026-08-11","note":"Mr GANESH PUNJA HATHIYANI","acct":"a_gpay"},{"id":"u659000312752","type":"expense","amount":75.0,"category":"Bills & recharge","date":"2026-08-12","note":"Unique Identification Authority Of India","acct":"a_gpay"},{"id":"u659319224274","type":"expense","amount":45.0,"category":"Other","date":"2026-08-15","note":"Shivaramtimmappashetty","acct":"a_gpay"},{"id":"u622802736106","type":"expense","amount":50.0,"category":"Other","date":"2026-08-16","note":"Darshil Jayesh Patil","acct":"a_gpay"},{"id":"u622815940632","type":"expense","amount":50.0,"category":"Other","date":"2026-08-16","note":"Rajendra Pandurang Kashikar","acct":"a_gpay"},{"id":"u622858644652","type":"expense","amount":41.0,"category":"Food & groceries","date":"2026-08-16","note":"M/S.Tarapur Atomic Power Station Employees Consumer Co-Op 20","acct":"a_gpay"},{"id":"u622939782508","type":"expense","amount":60.0,"category":"Other","date":"2026-08-17","note":"Rajendra Pandurang Kashikar","acct":"a_gpay"},{"id":"u622945990940","type":"expense","amount":5.0,"category":"Food & groceries","date":"2026-08-17","note":"Alia General Store","acct":"a_gpay"},{"id":"u659526302376","type":"expense","amount":50.0,"category":"Other","date":"2026-08-17","note":"Mohit Sandeep Kadu","acct":"a_gpay"},{"id":"u659587432717","type":"expense","amount":30.0,"category":"Other","date":"2026-08-17","note":"Shivaramtimmappashetty","acct":"a_gpay"},{"id":"u623071002806","type":"expense","amount":10.0,"category":"Other","date":"2026-08-18","note":"Rajendra Pandurang Kashikar","acct":"a_gpay"},{"id":"u623145279879","type":"expense","amount":50.0,"category":"Other","date":"2026-08-19","note":"Anand Chhotu Chauhan","acct":"a_gpay"},{"id":"u623188997565","type":"expense","amount":50.0,"category":"Other","date":"2026-08-19","note":"Rajendra Pandurang Kashikar","acct":"a_gpay"},{"id":"u659817922820","type":"expense","amount":10.0,"category":"Other","date":"2026-08-20","note":"Rajendra Pandurang Kashikar","acct":"a_gpay"},{"id":"u659829206753","type":"expense","amount":112.0,"category":"Other","date":"2026-08-20","note":"Rajendra Pandurang Kashikar","acct":"a_gpay"},{"id":"u623467781218","type":"expense","amount":10.0,"category":"Food & groceries","date":"2026-08-22","note":"Pooja General Store","acct":"a_gpay"},{"id":"u660095016522","type":"expense","amount":208.0,"category":"Food & groceries","date":"2026-08-22","note":"Blinkit","acct":"a_gpay"},{"id":"u623572007396","type":"expense","amount":30.0,"category":"Other","date":"2026-08-23","note":"Abdul Rajik Shaikh","acct":"a_gpay"},{"id":"u623579610334","type":"expense","amount":54.0,"category":"Other","date":"2026-08-23","note":"Shivaramtimmappashetty","acct":"a_gpay"},{"id":"u660138587628","type":"expense","amount":40.0,"category":"Food & groceries","date":"2026-08-23","note":"M/S.Tarapur Atomic Power Station Employees Consumer Co-Op 20","acct":"a_gpay"},{"id":"u623629834465","type":"expense","amount":220.0,"category":"Food & groceries","date":"2026-08-24","note":"Blinkit","acct":"a_gpay"},{"id":"u660323032714","type":"expense","amount":880.0,"category":"Other","date":"2026-08-25","note":"Maaz Mohammed Shamoon Tungekar","acct":"a_gpay"},{"id":"u660331543615","type":"expense","amount":40.0,"category":"Other","date":"2026-08-25","note":"Ajay Kumar","acct":"a_gpay"},{"id":"u660370105678","type":"expense","amount":178.0,"category":"Food & groceries","date":"2026-08-25","note":"Blinkit Commerce Private Limited","acct":"a_gpay"},{"id":"u623832533673","type":"expense","amount":290.58,"category":"Eating out","date":"2026-08-26","note":"Zomato Media Private Limited","acct":"a_gpay"},{"id":"u623844303997","type":"expense","amount":50.0,"category":"Food & groceries","date":"2026-08-26","note":"Vinayak Stores","acct":"a_gpay"},{"id":"u623847333536","type":"expense","amount":25.0,"category":"Other","date":"2026-08-26","note":"Rajendra Pandurang Kashikar","acct":"a_gpay"},{"id":"u623898613116","type":"expense","amount":60.0,"category":"Other","date":"2026-08-26","note":"Arjun Maharu Mahaj","acct":"a_gpay"},{"id":"u660608570606","type":"expense","amount":19.4,"category":"Transport","date":"2026-08-28","note":"Indian Railways UTS","acct":"a_gpay"},{"id":"u624153244658","type":"expense","amount":309.0,"category":"Food & groceries","date":"2026-08-29","note":"Blinkit","acct":"a_gpay"},{"id":"u660800833985","type":"expense","amount":49.0,"category":"Food & groceries","date":"2026-08-30","note":"Blinkit","acct":"a_gpay"},{"id":"u624384830267","type":"expense","amount":140.0,"category":"Other","date":"2026-08-31","note":"Sushant Subhash Athawale","acct":"a_gpay"},{"id":"u624394031837","type":"expense","amount":48.0,"category":"Other","date":"2026-08-31","note":"Bhisham Chintamani Tiwari","acct":"a_gpay"},{"id":"u660997684898","type":"expense","amount":25.0,"category":"Other","date":"2026-08-31","note":"Rajendra Pandurang Kashikar","acct":"a_gpay"},{"id":"u624406967529","type":"expense","amount":30.0,"category":"Other","date":"2026-09-01","note":"Rajendra Pandurang Kashikar","acct":"a_gpay"},{"id":"u624484695600","type":"expense","amount":60.0,"category":"Eating out","date":"2026-09-01","note":"Nirankari Vadapav Centre","acct":"a_gpay"},{"id":"u661366828832","type":"expense","amount":15.0,"category":"Food & groceries","date":"2026-09-04","note":"Alia General Store","acct":"a_gpay"},{"id":"u661496895128","type":"expense","amount":185.0,"category":"Food & groceries","date":"2026-09-05","note":"Blinkit","acct":"a_gpay"},{"id":"u661509408861","type":"expense","amount":20.0,"category":"Other","date":"2026-09-06","note":"Ajay Kumar","acct":"a_gpay"},{"id":"u625035118894","type":"expense","amount":30.0,"category":"Food & groceries","date":"2026-09-07","note":"Shree Sai Samarth Store","acct":"a_gpay"},{"id":"u625044019171","type":"expense","amount":120.0,"category":"Other","date":"2026-09-07","note":"Darshil Jayesh Patil","acct":"a_gpay"},{"id":"u625062608564","type":"expense","amount":46.0,"category":"Food & groceries","date":"2026-09-07","note":"M/S.Tarapur Atomic Power Station Employees Consumer Co-Op 20","acct":"a_gpay"},{"id":"u661732613175","type":"expense","amount":40.0,"category":"Food & groceries","date":"2026-09-08","note":"M/S.Tarapur Atomic Power Station Employees Consumer Co-Op 20","acct":"a_gpay"},{"id":"u662069644657","type":"expense","amount":40.0,"category":"Education","date":"2026-09-11","note":"Diksha stationary","acct":"a_gpay"},{"id":"u662137595646","type":"expense","amount":101.85,"category":"Transport","date":"2026-09-12","note":"Indian Railways UTS","acct":"a_gpay"},{"id":"u662532152322","type":"expense","amount":126.1,"category":"Transport","date":"2026-09-16","note":"Indian Railways UTS","acct":"a_gpay"},{"id":"u662544178128","type":"expense","amount":20.0,"category":"Other","date":"2026-09-16","note":"Suresh Singh","acct":"a_gpay"},{"id":"u662556743224","type":"expense","amount":10.0,"category":"Other","date":"2026-09-16","note":"Dhana Rupa","acct":"a_gpay"},{"id":"u662576042853","type":"expense","amount":126.1,"category":"Transport","date":"2026-09-16","note":"Indian Railways UTS","acct":"a_gpay"},{"id":"u662583860296","type":"expense","amount":10.0,"category":"Other","date":"2026-09-16","note":"Raji Ganesh Hathiyan","acct":"a_gpay"},{"id":"u626353668389","type":"expense","amount":80.0,"category":"Food & groceries","date":"2026-09-20","note":"M/S.Tarapur Atomic Power Station Employees Consumer Co-Op 20","acct":"a_gpay"},{"id":"u626353668915","type":"expense","amount":10.0,"category":"Other","date":"2026-09-20","note":"Rajendra Pandurang Kashikar","acct":"a_gpay"},{"id":"u626412584899","type":"expense","amount":126.1,"category":"Transport","date":"2026-09-21","note":"Indian Railways UTS","acct":"a_gpay"},{"id":"u663025907393","type":"expense","amount":126.1,"category":"Transport","date":"2026-09-21","note":"Indian Railways UTS","acct":"a_gpay"},{"id":"u663049439883","type":"expense","amount":160.0,"category":"Other","date":"2026-09-21","note":"Ajay Kumar","acct":"a_gpay"},{"id":"u663112135998","type":"expense","amount":126.1,"category":"Transport","date":"2026-09-22","note":"Indian Railways UTS","acct":"a_gpay"},{"id":"u663143161732","type":"expense","amount":126.1,"category":"Transport","date":"2026-09-22","note":"Indian Railways UTS","acct":"a_gpay"},{"id":"u626643778180","type":"expense","amount":70.0,"category":"Food & groceries","date":"2026-09-23","note":"Shree Sai Samarth Store","acct":"a_gpay"},{"id":"u626668943201","type":"expense","amount":126.1,"category":"Transport","date":"2026-09-23","note":"Indian Railways UTS","acct":"a_gpay"},{"id":"u626688924974","type":"expense","amount":126.1,"category":"Transport","date":"2026-09-23","note":"Indian Railways UTS","acct":"a_gpay"},{"id":"u663302368228","type":"expense","amount":170.0,"category":"Food & groceries","date":"2026-09-24","note":"Vinayak Stores","acct":"a_gpay"},{"id":"u663346838565","type":"expense","amount":45.0,"category":"Food & groceries","date":"2026-09-24","note":"M/S.Tarapur Atomic Power Station Employees Consumer Co-Op 20","acct":"a_gpay"},{"id":"u663359245620","type":"expense","amount":15.0,"category":"Other","date":"2026-09-24","note":"Rajendra Pandurang Kashikar","acct":"a_gpay"},{"id":"u663373433719","type":"expense","amount":20.0,"category":"Other","date":"2026-09-24","note":"Rajendra Pandurang Kashikar","acct":"a_gpay"},{"id":"u626899033510","type":"expense","amount":70.0,"category":"Other","date":"2026-09-25","note":"Rajendra Pandurang Kashikar","acct":"a_gpay"},{"id":"u626941355490","type":"expense","amount":126.1,"category":"Transport","date":"2026-09-26","note":"Indian Railways UTS","acct":"a_gpay"},{"id":"u626978564368","type":"expense","amount":126.1,"category":"Transport","date":"2026-09-26","note":"Indian Railways UTS","acct":"a_gpay"},{"id":"u582909612706","type":"expense","amount":59.0,"category":"Entertainment","date":"2026-09-27","note":"Google Play","acct":"a_gpay"},{"id":"u627115733315","type":"expense","amount":126.1,"category":"Transport","date":"2026-09-28","note":"Indian Railways UTS","acct":"a_gpay"},{"id":"u627160947995","type":"expense","amount":37.0,"category":"Eating out","date":"2026-09-28","note":"Gokul sweets","acct":"a_gpay"},{"id":"u627191713142","type":"expense","amount":126.1,"category":"Transport","date":"2026-09-28","note":"Indian Railways UTS","acct":"a_gpay"},{"id":"u627211389991","type":"expense","amount":126.1,"category":"Transport","date":"2026-09-29","note":"Indian Railways UTS","acct":"a_gpay"},{"id":"u663814700805","type":"expense","amount":126.1,"category":"Transport","date":"2026-09-29","note":"Indian Railways UTS","acct":"a_gpay"},{"id":"u663873422327","type":"expense","amount":40.0,"category":"Eating out","date":"2026-09-29","note":"Gokul sweets","acct":"a_gpay"},{"id":"u663999868374","type":"expense","amount":252.2,"category":"Transport","date":"2026-09-30","note":"Indian Railways UTS","acct":"a_gpay"},{"id":"u627407971331","type":"expense","amount":20.0,"category":"Education","date":"2026-10-01","note":"DG Ruparel College No Grant Course","acct":"a_gpay"},{"id":"u627447377352","type":"expense","amount":126.1,"category":"Transport","date":"2026-10-01","note":"Indian Railways UTS","acct":"a_gpay"},{"id":"u627462676342","type":"expense","amount":38.8,"category":"Transport","date":"2026-10-01","note":"Indian Railways UTS","acct":"a_gpay"},{"id":"u627485257682","type":"expense","amount":20.0,"category":"Other","date":"2026-10-01","note":"Jay Rane","acct":"a_gpay"},{"id":"u627494955827","type":"expense","amount":126.1,"category":"Transport","date":"2026-10-01","note":"Indian Railways UTS","acct":"a_gpay"},{"id":"u664049430058","type":"expense","amount":50.0,"category":"Other","date":"2026-10-01","note":"Rajendra Pandurang Kashikar","acct":"a_gpay"},{"id":"u664111855772","type":"expense","amount":245.0,"category":"Education","date":"2026-10-02","note":"Diksha stationary","acct":"a_gpay"},{"id":"u664153488768","type":"expense","amount":15.0,"category":"Food & groceries","date":"2026-10-02","note":"Vinayak Stores","acct":"a_gpay"},{"id":"u664229517231","type":"expense","amount":135.0,"category":"Eating out","date":"2026-10-03","note":"Shree Radhekrishna Icecream","acct":"a_gpay"},{"id":"u664332484755","type":"expense","amount":4.0,"category":"Other","date":"2026-10-04","note":"Mahesh Kashinath San","acct":"a_gpay"},{"id":"u664388892516","type":"expense","amount":101.85,"category":"Transport","date":"2026-10-04","note":"Indian Railways UTS","acct":"a_gpay"},{"id":"u627864652286","type":"expense","amount":65.0,"category":"Eating out","date":"2026-10-05","note":"Samrat sweet farshan","acct":"a_gpay"},{"id":"u664526102365","type":"expense","amount":58.2,"category":"Transport","date":"2026-10-06","note":"Indian Railways UTS","acct":"a_gpay"},{"id":"u664547632143","type":"expense","amount":58.2,"category":"Transport","date":"2026-10-06","note":"Indian Railways UTS","acct":"a_gpay"},{"id":"u628023110091","type":"expense","amount":400.0,"category":"Other","date":"2026-10-07","note":"Sharukh shekh","acct":"a_gpay"},{"id":"u628029609151","type":"expense","amount":24.25,"category":"Transport","date":"2026-10-07","note":"Indian Railways UTS","acct":"a_gpay"},{"id":"u628048511128","type":"expense","amount":80.0,"category":"Other","date":"2026-10-07","note":"Mohit Ghanshyam Pandey","acct":"a_gpay"},{"id":"u628071827793","type":"expense","amount":58.2,"category":"Transport","date":"2026-10-07","note":"Indian Railways UTS","acct":"a_gpay"},{"id":"u628087205634","type":"expense","amount":20.0,"category":"Eating out","date":"2026-10-07","note":"Jai Maharashtra Sweet And Farsan Mart","acct":"a_gpay"},{"id":"u664636886252","type":"expense","amount":58.2,"category":"Transport","date":"2026-10-07","note":"Indian Railways UTS","acct":"a_gpay"},{"id":"u628121495467","type":"expense","amount":87.3,"category":"Transport","date":"2026-10-08","note":"Indian Railways UTS","acct":"a_gpay"},{"id":"u628148463348","type":"expense","amount":58.2,"category":"Transport","date":"2026-10-08","note":"Indian Railways UTS","acct":"a_gpay"},{"id":"u664748319305","type":"expense","amount":60.0,"category":"Other","date":"2026-10-08","note":"Taravati","acct":"a_gpay"},{"id":"u664772017797","type":"expense","amount":97.0,"category":"Transport","date":"2026-10-08","note":"Indian Railways UTS","acct":"a_gpay"},{"id":"u664790215040","type":"expense","amount":15.0,"category":"Other","date":"2026-10-08","note":"Saktipada Mallik","acct":"a_gpay"},{"id":"u321309802836","type":"expense","amount":2.0,"category":"Entertainment","date":"2026-10-10","note":"Google Play","acct":"a_gpay"},{"id":"u628395159404","type":"expense","amount":99.0,"category":"Other","date":"2026-10-10","note":"Darshil Jayesh Patil","acct":"a_gpay"},{"id":"u665058993860","type":"expense","amount":30.0,"category":"Eating out","date":"2026-10-11","note":"Shiva Snacks Centre","acct":"a_gpay"},{"id":"u628687585294","type":"expense","amount":1.0,"category":"Entertainment","date":"2026-10-13","note":"JioHotstar","acct":"a_gpay"},{"id":"u665202835551","type":"expense","amount":80.0,"category":"Other","date":"2026-10-13","note":"Tillu purna bahadur vishwakarma","acct":"a_gpay"},{"id":"u628754872297","type":"expense","amount":366.0,"category":"Other","date":"2026-10-14","note":"Salman Raza","acct":"a_gpay"},{"id":"u498116082886","type":"expense","amount":2.0,"category":"Entertainment","date":"2026-10-15","note":"Google Play","acct":"a_gpay"},{"id":"u665441820896","type":"expense","amount":211.0,"category":"Food & groceries","date":"2026-10-15","note":"Zepto Marketplace Private Limited","acct":"a_gpay"},{"id":"u628958105878","type":"expense","amount":331.0,"category":"Food & groceries","date":"2026-10-16","note":"Blinkit","acct":"a_gpay"},{"id":"u665567880615","type":"expense","amount":50.0,"category":"Eating out","date":"2026-10-16","note":"Mukta Caterers Ho","acct":"a_gpay"},{"id":"u629033571582","type":"expense","amount":602.0,"category":"Food & groceries","date":"2026-10-17","note":"Blinkit","acct":"a_gpay"},{"id":"u665643623620","type":"expense","amount":125.0,"category":"Food & groceries","date":"2026-10-17","note":"Shree Sai Samarth Store","acct":"a_gpay"},{"id":"u629189924554","type":"expense","amount":80.0,"category":"Other","date":"2026-10-18","note":"Sakshi Meher","acct":"a_gpay"},{"id":"u665734955741","type":"expense","amount":366.09,"category":"Eating out","date":"2026-10-18","note":"Zomato","acct":"a_gpay"},{"id":"u629208343593","type":"expense","amount":157.0,"category":"Food & groceries","date":"2026-10-19","note":"M/S.Tarapur Atomic Power Station Employees Consumer Co-Op 20","acct":"a_gpay"},{"id":"u665903517114","type":"expense","amount":50.0,"category":"Other","date":"2026-10-20","note":"Mr MANOJ PRAKASH TA","acct":"a_gpay"},{"id":"u629673906590","type":"expense","amount":671.96,"category":"Eating out","date":"2026-10-23","note":"Burger King","acct":"a_gpay"},{"id":"u666201688605","type":"expense","amount":48.5,"category":"Transport","date":"2026-10-23","note":"Indian Railways UTS","acct":"a_gpay"},{"id":"u666242472241","type":"expense","amount":50.0,"category":"Other","date":"2026-10-23","note":"Ayush Sunil Patil","acct":"a_gpay"},{"id":"u666301623073","type":"expense","amount":100.0,"category":"Education","date":"2026-10-24","note":"Diksha stationary","acct":"a_gpay"},{"id":"u666399115371","type":"expense","amount":40.0,"category":"Food & groceries","date":"2026-10-24","note":"Vinayak Stores","acct":"a_gpay"},{"id":"u666403464625","type":"expense","amount":100.0,"category":"Food & groceries","date":"2026-10-25","note":"Pooja General Store","acct":"a_gpay"},{"id":"u666405590842","type":"expense","amount":45.0,"category":"Eating out","date":"2026-10-25","note":"Shiva Snacks Centre","acct":"a_gpay"},{"id":"u629956459908","type":"expense","amount":48.5,"category":"Transport","date":"2026-10-26","note":"Indian Railways UTS","acct":"a_gpay"},{"id":"u666603222763","type":"expense","amount":51.0,"category":"Food & groceries","date":"2026-10-27","note":"Shetty shop","acct":"a_gpay"},{"id":"u666668631809","type":"expense","amount":48.5,"category":"Transport","date":"2026-10-27","note":"Indian Railways UTS","acct":"a_gpay"},{"id":"u666670122931","type":"expense","amount":274.0,"category":"Food & groceries","date":"2026-10-27","note":"Zepto","acct":"a_gpay"},{"id":"u666698600136","type":"expense","amount":40.0,"category":"Eating out","date":"2026-10-27","note":"Mukta Caterers Ho","acct":"a_gpay"},{"id":"u630166427444","type":"expense","amount":48.5,"category":"Transport","date":"2026-10-28","note":"Indian Railways UTS","acct":"a_gpay"},{"id":"u630179405647","type":"expense","amount":30.0,"category":"Eating out","date":"2026-10-28","note":"Mukta Caterers Ho","acct":"a_gpay"},{"id":"u630181214356","type":"expense","amount":30.0,"category":"Eating out","date":"2026-10-28","note":"Mukta Caterers Ho","acct":"a_gpay"},{"id":"u630265990108","type":"expense","amount":33.0,"category":"Other","date":"2026-10-29","note":"Ranjay raj","acct":"a_gpay"},{"id":"u630291885645","type":"expense","amount":90.0,"category":"Eating out","date":"2026-10-29","note":"Mukta Caterers Ho","acct":"a_gpay"},{"id":"u630404699051","type":"expense","amount":194.0,"category":"Food & groceries","date":"2026-10-31","note":"Blinkit","acct":"a_gpay"},{"id":"u630443552277","type":"expense","amount":50.0,"category":"Eating out","date":"2026-10-31","note":"Mukta Caterers Ho","acct":"a_gpay"},{"id":"u630481664664","type":"expense","amount":4.85,"category":"Transport","date":"2026-10-31","note":"Indian Railways UTS","acct":"a_gpay"},{"id":"u667030529134","type":"expense","amount":10.0,"category":"Education","date":"2026-10-31","note":"Diksha stationary","acct":"a_gpay"},{"id":"u667070430402","type":"expense","amount":230.0,"category":"Other","date":"2026-10-31","note":"Ajay Kumar","acct":"a_gpay"},{"id":"u667172165295","type":"expense","amount":196.0,"category":"Food & groceries","date":"2026-11-01","note":"M/S.Tarapur Atomic Power Station Employees Consumer Co-Op 20","acct":"a_gpay"},{"id":"u667185371322","type":"expense","amount":40.0,"category":"Other","date":"2026-11-01","note":"Rajendra Pandurang Kashikar","acct":"a_gpay"},{"id":"u630684669959","type":"expense","amount":80.0,"category":"Eating out","date":"2026-11-02","note":"Samrat sweet farshan","acct":"a_gpay"},{"id":"u630759619777","type":"expense","amount":149.0,"category":"Food & groceries","date":"2026-11-03","note":"Zepto","acct":"a_gpay"},{"id":"u667302670752","type":"expense","amount":90.0,"category":"Eating out","date":"2026-11-03","note":"Mukta Caterers Ho","acct":"a_gpay"},{"id":"u630833491763","type":"expense","amount":296.0,"category":"Food & groceries","date":"2026-11-04","note":"Blinkit","acct":"a_gpay"},{"id":"u667512053681","type":"expense","amount":290.9,"category":"Food & groceries","date":"2026-11-05","note":"Zepto","acct":"a_gpay"},{"id":"u667516976281","type":"expense","amount":404.3,"category":"Eating out","date":"2026-11-05","note":"Zomato","acct":"a_gpay"},{"id":"u667582156995","type":"expense","amount":20.0,"category":"Eating out","date":"2026-11-05","note":"Mukta Caterers Ho","acct":"a_gpay"},{"id":"u631031864118","type":"expense","amount":457.0,"category":"Food & groceries","date":"2026-11-06","note":"Blinkit","acct":"a_gpay"},{"id":"u631082876284","type":"expense","amount":45.0,"category":"Other","date":"2026-11-06","note":"Rajendra Pandurang Kashikar","acct":"a_gpay"},{"id":"u667692238359","type":"expense","amount":140.0,"category":"Other","date":"2026-11-06","note":"Ajay Kumar","acct":"a_gpay"},{"id":"u631120523542","type":"expense","amount":10.0,"category":"Food & groceries","date":"2026-11-07","note":"Shree Sai Samarth Store","acct":"a_gpay"},{"id":"u631121725534","type":"expense","amount":27.0,"category":"Eating out","date":"2026-11-07","note":"Shiva Snacks Centre","acct":"a_gpay"},{"id":"u667861634104","type":"expense","amount":150.0,"category":"Eating out","date":"2026-11-08","note":"S S Mouth Freshners","acct":"a_gpay"},{"id":"u667868740806","type":"expense","amount":70.0,"category":"Eating out","date":"2026-11-08","note":"Shiva Snacks Centre","acct":"a_gpay"},{"id":"u668148485432","type":"expense","amount":60.0,"category":"Other","date":"2026-11-11","note":"Darshil Jayesh Patil","acct":"a_gpay"},{"id":"u631627355182","type":"expense","amount":467.0,"category":"Food & groceries","date":"2026-11-12","note":"Blinkit","acct":"a_gpay"},{"id":"u631685892897","type":"expense","amount":420.0,"category":"Other","date":"2026-11-12","note":"Ajay Kumar","acct":"a_gpay"},{"id":"u668354847919","type":"expense","amount":1416.0,"category":"Other","date":"2026-11-13","note":"Rutuj Yogesh Bhole","acct":"a_gpay"},{"id":"u668386786094","type":"expense","amount":152.0,"category":"Other","date":"2026-11-13","note":"Rajendra Pandurang Kashikar","acct":"a_gpay"},{"id":"u631817531073","type":"expense","amount":100.0,"category":"Other","date":"2026-11-14","note":"Nilesh Shantilal Sadrani","acct":"a_gpay"},{"id":"u631864262015","type":"expense","amount":57.0,"category":"Eating out","date":"2026-11-14","note":"Shiva Snacks Centre","acct":"a_gpay"},{"id":"u631890476664","type":"expense","amount":249.0,"category":"Food & groceries","date":"2026-11-14","note":"Blink Commerce Private Limited","acct":"a_gpay"},{"id":"u631894454782","type":"expense","amount":95.0,"category":"Other","date":"2026-11-14","note":"Rajendra Pandurang Kashikar","acct":"a_gpay"},{"id":"u631908298759","type":"expense","amount":48.5,"category":"Transport","date":"2026-11-15","note":"Indian Railways UTS","acct":"a_gpay"},{"id":"u668502727552","type":"expense","amount":29.1,"category":"Transport","date":"2026-11-15","note":"Indian Railways UTS","acct":"a_gpay"},{"id":"u668526616225","type":"expense","amount":447.74,"category":"Eating out","date":"2026-11-15","note":"Zomato","acct":"a_gpay"},{"id":"u668560267429","type":"expense","amount":620.59,"category":"Eating out","date":"2026-11-15","note":"Zomato Ltd","acct":"a_gpay"},{"id":"u668574653292","type":"expense","amount":60.0,"category":"Other","date":"2026-11-15","note":"Sultana Bi Shaikh Nijamoddin","acct":"a_gpay"},{"id":"u668597931658","type":"expense","amount":19.4,"category":"Transport","date":"2026-11-15","note":"Indian Railways UTS","acct":"a_gpay"},{"id":"u391742213206","type":"expense","amount":80.0,"category":"Entertainment","date":"2026-11-16","note":"Google Play","acct":"a_gpay"},{"id":"u632016741395","type":"expense","amount":550.0,"category":"Other","date":"2026-11-16","note":"Kanhiya Bhai","acct":"a_gpay"},{"id":"u632038037913","type":"expense","amount":286.0,"category":"Food & groceries","date":"2026-11-16","note":"Zepto Marketplace Private Limited","acct":"a_gpay"},{"id":"u632068776782","type":"expense","amount":248.69,"category":"Eating out","date":"2026-11-16","note":"Zomato","acct":"a_gpay"},{"id":"u668658094173","type":"expense","amount":308.83,"category":"Eating out","date":"2026-11-16","note":"Zomato Ltd","acct":"a_gpay"},{"id":"u668685276250","type":"expense","amount":2077.0,"category":"Shopping","date":"2026-11-16","note":"Flipkart Payments","acct":"a_gpay"},{"id":"u668714405852","type":"expense","amount":323.15,"category":"Food & groceries","date":"2026-11-17","note":"Zepto","acct":"a_gpay"},{"id":"u668733845432","type":"expense","amount":238.19,"category":"Eating out","date":"2026-11-17","note":"Zomato Ltd","acct":"a_gpay"},{"id":"u632337451569","type":"expense","amount":200.0,"category":"Other","date":"2026-11-19","note":"Mr GAURAV PRAJAPATI","acct":"a_gpay"},{"id":"u632478302656","type":"expense","amount":145.0,"category":"Education","date":"2026-11-20","note":"Diksha stationary","acct":"a_gpay"},{"id":"u632550289137","type":"expense","amount":30.0,"category":"Food & groceries","date":"2026-11-21","note":"Shree Sai Samarth Store","acct":"a_gpay"},{"id":"u632711839752","type":"expense","amount":180.0,"category":"Food & groceries","date":"2026-11-23","note":"Blinkit","acct":"a_gpay"},{"id":"u632714654966","type":"expense","amount":10.0,"category":"Food & groceries","date":"2026-11-23","note":"Shree Sai Samarth Store","acct":"a_gpay"},{"id":"u632763177761","type":"expense","amount":289.0,"category":"Food & groceries","date":"2026-11-23","note":"Blink Commerce Private Limited","acct":"a_gpay"},{"id":"u632768665889","type":"expense","amount":15.0,"category":"Eating out","date":"2026-11-23","note":"Shiva Snacks Centre","acct":"a_gpay"},{"id":"u669488238849","type":"expense","amount":240.0,"category":"Food & groceries","date":"2026-11-24","note":"Zeptonow","acct":"a_gpay"},{"id":"u669488977034","type":"expense","amount":274.94,"category":"Eating out","date":"2026-11-24","note":"Zomato Ltd","acct":"a_gpay"},{"id":"u669499005016","type":"expense","amount":116.4,"category":"Transport","date":"2026-11-24","note":"Indian Railways UTS","acct":"a_gpay"},{"id":"u632994703261","type":"expense","amount":20.0,"category":"Other","date":"2026-11-25","note":"Om Poyrekar","acct":"a_gpay"},{"id":"u669518386588","type":"expense","amount":20.0,"category":"Eating out","date":"2026-11-25","note":"Mukta Caterers Ho","acct":"a_gpay"},{"id":"u633032298121","type":"expense","amount":216.0,"category":"Food & groceries","date":"2026-11-26","note":"Zepto","acct":"a_gpay"},{"id":"u633183206721","type":"expense","amount":212.0,"category":"Food & groceries","date":"2026-11-27","note":"Blink Commerce Private Limited","acct":"a_gpay"},{"id":"u669701779180","type":"expense","amount":75.0,"category":"Other","date":"2026-11-27","note":"Darshil Patil","acct":"a_gpay"},{"id":"u633220553509","type":"expense","amount":294.0,"category":"Food & groceries","date":"2026-11-28","note":"Blinkit","acct":"a_gpay"},{"id":"u633220783208","type":"expense","amount":60.0,"category":"Other","date":"2026-11-28","note":"Rajendra Pandurang Kashikar","acct":"a_gpay"},{"id":"u633261257157","type":"expense","amount":100.0,"category":"Other","date":"2026-11-28","note":"Sudhir Sharma","acct":"a_gpay"}],"X":{"budgets":{},"goals":[],"rules":[],"custom":[],"customInc":[],"memo":{"valve corporation":{"label":"Valve Corporation","type":"expense","category":"Entertainment","amount":45.0},"blinkit":{"label":"Blinkit","type":"expense","category":"Food & groceries","amount":294.0},"shree sai samarth store":{"label":"Shree Sai Samarth Store","type":"expense","category":"Food & groceries","amount":10.0},"amazon pay":{"label":"Amazon Pay","type":"expense","category":"Shopping","amount":248.04},"souffle tarapur":{"label":"Souffle Tarapur","type":"expense","category":"Eating out","amount":200.0},"spotify india pvt ltd":{"label":"Spotify India Pvt Ltd","type":"expense","category":"Entertainment","amount":99.0},"indian railways uts":{"label":"Indian Railways UTS","type":"expense","category":"Transport","amount":116.4},"burger king":{"label":"Burger King","type":"expense","category":"Eating out","amount":671.96},"alia general store":{"label":"Alia General Store","type":"expense","category":"Food & groceries","amount":15.0},"pooja general store":{"label":"Pooja General Store","type":"expense","category":"Food & groceries","amount":100.0},"zomato ltd":{"label":"Zomato Ltd","type":"expense","category":"Eating out","amount":274.94},"china town chinese corner":{"label":"China Town Chinese Corner","type":"expense","category":"Eating out","amount":75.0},"diksha stationary":{"label":"Diksha stationary","type":"expense","category":"Education","amount":145.0},"flipkart internet pvt ltd":{"label":"Flipkart Internet Pvt Ltd","type":"expense","category":"Shopping","amount":684.0},"daily needs super market":{"label":"Daily Needs Super Market","type":"expense","category":"Food & groceries","amount":125.0},"gokul sweets":{"label":"Gokul sweets","type":"expense","category":"Eating out","amount":40.0},"zomato media private limited":{"label":"Zomato Media Private Limited","type":"expense","category":"Eating out","amount":290.58},"amazon pay groceries":{"label":"Amazon Pay Groceries","type":"expense","category":"Food & groceries","amount":714.2},"flipkart":{"label":"Flipkart","type":"expense","category":"Shopping","amount":692.0},"amazon india":{"label":"Amazon India","type":"expense","category":"Shopping","amount":304.0},"jio prepaid":{"label":"Jio Prepaid","type":"expense","category":"Bills & recharge","amount":19.0},"vinayak stores":{"label":"Vinayak Stores","type":"expense","category":"Food & groceries","amount":40.0},"unique identification authority of india":{"label":"Unique Identification Authority Of India","type":"expense","category":"Bills & recharge","amount":75.0},"m/s.tarapur atomic power station employees consumer co-op 2026 society ltd":{"label":"M/S.Tarapur Atomic Power Station Employees Consumer Co-Op 2026 Society Ltd","type":"expense","category":"Food & groceries","amount":196.0},"blinkit commerce private limited":{"label":"Blinkit Commerce Private Limited","type":"expense","category":"Food & groceries","amount":178.0},"nirankari vadapav centre":{"label":"Nirankari Vadapav Centre","type":"expense","category":"Eating out","amount":60.0},"google play":{"label":"Google Play","type":"expense","category":"Entertainment","amount":80.0},"dg ruparel college no grant course":{"label":"DG Ruparel College No Grant Course","type":"expense","category":"Education","amount":20.0},"shree radhekrishna icecream":{"label":"Shree Radhekrishna Icecream","type":"expense","category":"Eating out","amount":135.0},"samrat sweet farshan":{"label":"Samrat sweet farshan","type":"expense","category":"Eating out","amount":80.0},"jai maharashtra sweet and farsan mart":{"label":"Jai Maharashtra Sweet And Farsan Mart","type":"expense","category":"Eating out","amount":20.0},"shiva snacks centre":{"label":"Shiva Snacks Centre","type":"expense","category":"Eating out","amount":15.0},"jiohotstar":{"label":"JioHotstar","type":"expense","category":"Entertainment","amount":1.0},"zepto marketplace private limited":{"label":"Zepto Marketplace Private Limited","type":"expense","category":"Food & groceries","amount":286.0},"mukta caterers ho":{"label":"Mukta Caterers Ho","type":"expense","category":"Eating out","amount":20.0},"zomato":{"label":"Zomato","type":"expense","category":"Eating out","amount":248.69},"shetty shop":{"label":"Shetty shop","type":"expense","category":"Food & groceries","amount":51.0},"zepto":{"label":"Zepto","type":"expense","category":"Food & groceries","amount":216.0},"s s mouth freshners":{"label":"S S Mouth Freshners","type":"expense","category":"Eating out","amount":150.0},"blink commerce private limited":{"label":"Blink Commerce Private Limited","type":"expense","category":"Food & groceries","amount":212.0},"flipkart payments":{"label":"Flipkart Payments","type":"expense","category":"Shopping","amount":2077.0},"zeptonow":{"label":"Zeptonow","type":"expense","category":"Food & groceries","amount":240.0}},"accts":[{"id":"a_gpay","name":"GPay (Union Bank 7816)","open":37653.51}]}}</script>
+<script>
+// ---- Categories: each expense category belongs to a 50/30/20 bucket ----
+const EXPENSE = {
+  "Rent / hostel":"need", "Food & groceries":"need", "Transport":"need",
+  "Bills & recharge":"need", "Education":"need",
+  "Eating out":"want", "Shopping":"want", "Entertainment":"want", "Other":"want",
+  "Investments / SIP":"save"
+};
+const INCOME = ["Pocket money","Salary / stipend","Freelance","Other income"];
+const BUCKET = {need:{name:"Needs",target:50,color:"var(--need)"},
+                want:{name:"Wants",target:30,color:"var(--want)"},
+                save:{name:"Savings",target:20,color:"var(--save)"}};
+const KEY = "paisa-tracker.v1";
+
+let tx = [];
+let type = "expense";
+try { tx = JSON.parse(localStorage.getItem(KEY)) || []; } catch(e){ tx = []; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(tx)); } catch(e){} touch(); };
+
+const $ = id => document.getElementById(id);
+const inr = n => "₹" + Math.round(n).toLocaleString("en-IN");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const today = new Date().toISOString().slice(0,10);
+
+$("month").value = today.slice(0,7);
+$("date").value = today;
+
+function fillCategories(){
+  const opts = type === "expense" ? Object.keys(EXPENSE) : INCOME;
+  $("category").innerHTML = opts.map(c => `<option>${esc(c)}</option>`).join("") + `<option value="__new">+ New category…</option>`;
+  $("newcat").hidden = true;
+}
+function setType(t){
+  type = t;
+  $("t-exp").setAttribute("aria-pressed", t==="expense");
+  $("t-inc").setAttribute("aria-pressed", t==="income");
+  fillCategories();
+}
+$("t-exp").onclick = () => setType("expense");
+$("t-inc").onclick = () => setType("income");
+
+$("form").addEventListener("submit", e => {
+  e.preventDefault();
+  const amount = parseFloat($("amount").value);
+  if (!(amount > 0) || $("category").value === "__new") return;
+  if (editId) { tx = tx.filter(t => String(t.id) !== editId); editId = null; $("submit").textContent = "Add transaction"; }
+  const mo = $("date").value.slice(0,7);
+  const rule = $("repeat").checked ? {id:"r"+Date.now(), type, category:$("category").value, amount,
+    day:Math.min(+$("date").value.slice(8), 28), note:$("note").value.trim(), start:mo, done:[mo], acct:$("acct").value} : null;
+  if (rule) { X.rules.push(rule); saveX(); }
+  tx.push({id:Date.now()+Math.random(), type, amount, category:$("category").value,
+           date:$("date").value, note:$("note").value.trim(), rid:rule ? rule.id : undefined, acct:$("acct").value});
+  save();
+  rememberNote(type, $("category").value, amount, $("note").value.trim());
+  if (rule) runRules();
+  $("repeat").checked = false;
+  $("amount").value = ""; $("note").value = "";
+  $("month").value = $("date").value.slice(0,7);
+  render();
+});
+
+function monthTx(){
+  const m = $("month").value;
+  return tx.filter(t => t.date.slice(0,7) === m).sort((a,b) => b.date.localeCompare(a.date));
+}
+
+function render(){
+  const list = monthTx();
+  const income = list.filter(t=>t.type==="income").reduce((s,t)=>s+t.amount,0);
+  const exp = list.filter(t=>t.type==="expense");
+  const b = {need:0,want:0,save:0};
+  exp.forEach(t => b[EXPENSE[t.category] || "want"] += t.amount);
+  const spent = b.need + b.want;
+  const saved = income - spent;               // everything not spent is saved
+  const rate = income > 0 ? saved/income*100 : 0;
+
+  $("stats").innerHTML = `<div class="well"><span class="lbl">Income</span><b class="mono inc">+${inr(income)}</b></div>
+    <div class="well"><span class="lbl">Spending</span><b class="mono exp">−${inr(spent)}</b></div>
+    <div class="well"><span class="lbl">Saved</span><b class="mono">${fmt(saved)}</b></div>`;
+
+  // 50/30/20 check, measured against income
+  const needP = income>0 ? b.need/income*100 : 0;
+  const wantP = income>0 ? b.want/income*100 : 0;
+  const saveP = income>0 ? Math.max(saved,0)/income*100 : 0;
+  const w = v => Math.min(v,100);
+  let verdict = "Add your income for the month to see how your spending compares with the 50/30/20 rule.";
+  if (income > 0){
+    const parts = [];
+    if (needP > 50) parts.push(`Needs are ${needP.toFixed(0)}% of income, above the 50% guide.`);
+    if (wantP > 30) parts.push(`Wants are ${wantP.toFixed(0)}% of income, above the 30% guide.`);
+    if (rate < 20) parts.push(`You saved ${Math.max(rate,0).toFixed(0)}%, below the 20% guide.`);
+    verdict = parts.length ? parts.join(" ") : "You’re within the 50/30/20 guide this month.";
+    if (saved < 0) verdict = `You spent ${inr(-saved)} more than you earned this month. ` + verdict;
+  }
+  $("rule").innerHTML = `
+    <h2>50/30/20 check</h2>
+    <div class="bar" role="img" aria-label="Needs ${needP.toFixed(0)}%, wants ${wantP.toFixed(0)}%, savings ${saveP.toFixed(0)}% of income">
+      <span style="width:${w(needP)}%;background:var(--need)"></span>
+      <span style="width:${w(wantP)}%;background:var(--want)"></span>
+      <span style="width:${w(saveP)}%;background:var(--save)"></span>
+    </div>
+    <div class="bar-label"><span>0%</span><span>100% of income</span></div>
+    <div class="legend">
+      <div style="border-color:var(--need)"><b>Needs ${needP.toFixed(0)}%</b>${inr(b.need)} · guide 50%</div>
+      <div style="border-color:var(--want)"><b>Wants ${wantP.toFixed(0)}%</b>${inr(b.want)} · guide 30%</div>
+      <div style="border-color:var(--save)"><b>Savings ${saveP.toFixed(0)}%</b>${inr(Math.max(saved,0))} · guide 20%</div>
+    </div>
+    <p class="verdict">${esc(verdict)}</p>`;
+
+  // Category breakdown
+  const byCat = {};
+  exp.forEach(t => byCat[t.category] = (byCat[t.category]||0) + t.amount);
+  const rows = Object.entries(byCat).sort((a,b)=>b[1]-a[1]);
+  const max = rows.length ? rows[0][1] : 1;
+  $("cats").innerHTML = rows.length ? rows.map(([c,v]) => `
+    <div class="cat"><span>${esc(c)}</span>
+      <div class="track"><i style="width:${v/max*100}%;background:${BUCKET[EXPENSE[c]||"want"].color}"></i></div>
+      <em>${inr(v)}</em></div>`).join("")
+    : `<p class="empty">No expenses this month. Add one to see the breakdown.</p>`;
+
+  // Transactions
+  const src = $("fall").checked ? [...tx].sort((a,b) => b.date.localeCompare(a.date)) : list;
+  const shown = src.filter(matches);
+  $("list").innerHTML = shown.length ? `<table><thead><tr><th>Date</th><th>Details</th><th style="text-align:right">Amount</th><th></th></tr></thead><tbody>` +
+    shown.map(t => `<tr><td>${esc(t.date.slice(8))}/${esc(t.date.slice(5,7))}</td>
+      <td>${esc(t.category)} <small style="color:var(--muted)">· ${esc(acctName(t.acct))}</small>${t.note ? `<br><small style="color:var(--muted)">${esc(t.note)}</small>` : ""}</td>
+      <td class="amt ${t.type==="income"?"inc":"exp"}">${t.type==="income"?"+":"−"}${inr(t.amount)}</td>
+      <td style="white-space:nowrap"><button class="del" data-edit="${t.id}" aria-label="Edit transaction">✎</button><button class="del" data-id="${t.id}" aria-label="Delete transaction">×</button></td></tr>`).join("") + `</tbody></table>`
+    : `<p class="empty">No transactions yet for this month.</p>`;
+  renderExtras();
+}
+
+$("list").addEventListener("click", e => {
+  const id = e.target.dataset && e.target.dataset.id;
+  if (!id) return;
+  tx = tx.filter(t => String(t.id) !== id);
+  save(); render();
+});
+$("month").addEventListener("change", render);
+
+$("csv").onclick = () => {
+  const head = "date,type,category,amount,note\n";
+  const body = tx.map(t => [t.date,t.type,t.category,t.amount,'"'+t.note.replace(/"/g,'""')+'"'].join(",")).join("\n");
+  const url = URL.createObjectURL(new Blob([head+body],{type:"text/csv"}));
+  const a = document.createElement("a"); a.href = url; a.download = "transactions.csv"; a.click();
+  URL.revokeObjectURL(url);
+};
+
+$("sample").onclick = () => {
+  const m = $("month").value;
+  const d = n => `${m}-${String(n).padStart(2,"0")}`;
+  const mk = (day,type,category,amount,note="") => ({id:Date.now()+Math.random(),type,category,amount,date:d(day),note,acct:X.accts[0].id});
+  tx.push(
+    mk(1,"income","Pocket money",12000),
+    mk(2,"income","Freelance",3000,"Poster design"),
+    mk(2,"expense","Rent / hostel",5500),
+    mk(4,"expense","Food & groceries",1800),
+    mk(6,"expense","Transport",700,"Train pass"),
+    mk(9,"expense","Eating out",1200,"Friends"),
+    mk(12,"expense","Entertainment",600),
+    mk(15,"expense","Shopping",1500),
+    mk(18,"expense","Bills & recharge",399),
+    mk(20,"expense","Investments / SIP",1500)
+  );
+  save(); render();
+};
+$("clear").onclick = () => {
+  if (!tx.length) return;
+  if (!$("clear").dataset.sure) {
+    $("clear").dataset.sure = "1"; $("clear").textContent = "Click again to confirm";
+    setTimeout(() => { delete $("clear").dataset.sure; $("clear").textContent = "Clear all"; }, 3000);
+    return;
+  }
+  tx = []; save(); render();
+  delete $("clear").dataset.sure; $("clear").textContent = "Clear all";
+};
+
+// ---- Extras: budgets, goals, repeating rules, trend, theme ----
+const XKEY = "paisa-tracker.extra.v1";
+let X = {budgets:{}, goals:[], rules:[]};
+try { const s = JSON.parse(localStorage.getItem(XKEY)); if (s) X = Object.assign(X, s); } catch(e){}
+const saveX = () => { try { localStorage.setItem(XKEY, JSON.stringify(X)); } catch(e){} touch(); };
+const ym = d => d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0");
+
+function runRules(){            // adds each repeating item once per month, up to this month
+  let changed = false;
+  X.rules.forEach(r => {
+    let [y,m] = r.start.split("-").map(Number);
+    while (ym(new Date(y,m-1,1)) <= today.slice(0,7)) {
+      const mo = ym(new Date(y,m-1,1));
+      if (!r.done.includes(mo)) {
+        r.done.push(mo); changed = true;
+        tx.push({id:Date.now()+Math.random(), type:r.type, amount:r.amount, category:r.category,
+                 date:mo+"-"+String(r.day).padStart(2,"0"), note:r.note, rid:r.id, acct:r.acct || X.accts[0].id});
+      }
+      m++;
+    }
+  });
+  if (changed) { save(); saveX(); }
+}
+
+function renderTrend(){
+  const [y,m] = $("month").value.split("-").map(Number);
+  const data = [];
+  for (let i=5;i>=0;i--) {
+    const d = new Date(y,m-1-i,1), mo = ym(d), l = tx.filter(t => t.date.slice(0,7)===mo);
+    data.push({label:d.toLocaleString("en-IN",{month:"short"}),
+      inc:l.filter(t=>t.type==="income").reduce((s,t)=>s+t.amount,0),
+      sp:l.filter(t=>t.type==="expense" && EXPENSE[t.category]!=="save").reduce((s,t)=>s+t.amount,0)});
+  }
+  const W=600,H=190,pb=24,ch=H-pb-8, max=Math.max(1,...data.flatMap(d=>[d.inc,d.sp])), bw=W/data.length;
+  $("trend").innerHTML = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Income and spending for the last 6 months">` +
+    data.map((d,k) => {
+      const x=k*bw, hi=d.inc/max*ch, hs=d.sp/max*ch;
+      return `<rect x="${x+bw*.18}" y="${H-pb-hi}" width="${bw*.3}" height="${hi}" rx="2" fill="var(--inc)"><title>${d.label} income ${inr(d.inc)}</title></rect>
+      <rect x="${x+bw*.52}" y="${H-pb-hs}" width="${bw*.3}" height="${hs}" rx="2" fill="var(--exp)"><title>${d.label} spent ${inr(d.sp)}</title></rect>
+      <text x="${x+bw/2}" y="${H-7}" text-anchor="middle" font-size="12" fill="var(--muted)">${d.label}</text>`;
+    }).join("") + `</svg><div class="key"><span><i style="background:var(--inc)"></i>Income</span><span><i style="background:var(--exp)"></i>Spent</span></div>`;
+}
+
+function renderBudgets(){
+  const mo = $("month").value, spent = {};
+  tx.filter(t => t.type==="expense" && t.date.slice(0,7)===mo).forEach(t => spent[t.category] = (spent[t.category]||0) + t.amount);
+  $("budgets").innerHTML = Object.keys(EXPENSE).filter(c => EXPENSE[c]!=="save").map(c => {
+    const b = X.budgets[c]||0, s = spent[c]||0, over = b>0 && s>b, p = b>0 ? Math.min(s/b*100,100) : 0;
+    const msg = b>0 ? (over ? `Over by ${inr(s-b)}` : `${inr(b-s)} left`) : `${inr(s)} spent, no budget`;
+    return `<div class="cat bud"><span>${esc(c)}</span>
+      <div><div class="track"><i style="width:${p}%;background:${over?"var(--ink)":"var(--want)"}"></i></div><small class="${over?"exp":""}">${msg}</small></div>
+      <input type="number" min="0" data-cat="${esc(c)}" value="${b||""}" placeholder="₹ budget" aria-label="Monthly budget for ${esc(c)}"></div>`;
+  }).join("");
+}
+$("budgets").addEventListener("change", e => {
+  const c = e.target.dataset.cat; if (!c) return;
+  const v = parseFloat(e.target.value);
+  if (v > 0) X.budgets[c] = v; else delete X.budgets[c];
+  saveX(); renderBudgets();
+});
+
+function renderGoals(){
+  $("goals").innerHTML = (X.goals.length ? X.goals.map(g => {
+    const p = Math.min(g.saved/g.target*100,100);
+    return `<div class="goal"><div style="display:flex;justify-content:space-between"><b>${esc(g.name)}</b><button class="del" data-gdel="${g.id}" aria-label="Delete goal">×</button></div>
+      <div class="track"><i style="width:${p}%"></i></div><small>${inr(g.saved)} of ${inr(g.target)} (${p.toFixed(0)}%)</small>
+      <div class="gadd"><input type="number" min="1" placeholder="₹ to add" data-gin="${g.id}" aria-label="Amount to add to ${esc(g.name)}"><button data-gadd="${g.id}">Add</button></div></div>`;
+  }).join("") : `<p class="empty">No goals yet. Add one below, like a laptop or a trip.</p>`) +
+  `<div class="gadd"><input id="gname" placeholder="Goal name" maxlength="40" aria-label="Goal name"><input id="gtarget" type="number" min="1" placeholder="₹ target" aria-label="Goal target"><button id="gnew">Add goal</button></div>`;
+}
+$("goals").addEventListener("click", e => {
+  const t = e.target;
+  if (t.id === "gnew") {
+    const n = $("gname").value.trim(), v = parseFloat($("gtarget").value);
+    if (n && v > 0) X.goals.push({id:"g"+Date.now(), name:n, target:v, saved:0});
+  } else if (t.dataset.gdel) {
+    X.goals = X.goals.filter(g => g.id !== t.dataset.gdel);
+  } else if (t.dataset.gadd) {
+    const v = parseFloat(document.querySelector(`[data-gin="${t.dataset.gadd}"]`).value);
+    const g = X.goals.find(g => g.id === t.dataset.gadd);
+    if (g && v > 0) g.saved += v;
+  } else return;
+  saveX(); renderGoals();
+});
+
+function renderRules(){
+  const ex = X.rules.filter(r => r.type==="expense").reduce((s,r) => s+r.amount, 0);
+  $("rules").innerHTML = (ex ? `<p class="verdict" style="margin:0 0 8px">Repeating expenses add up to ${inr(ex)} a month, ${inr(ex*12)} a year.</p>` : "") + (X.rules.length ? X.rules.map(r => `<div class="cat" style="grid-template-columns:1fr auto auto">
+    <span>${esc(r.category)}${r.note ? " – "+esc(r.note) : ""}, day ${r.day}</span>
+    <em>${r.type==="income"?"+":"−"}${inr(r.amount)}</em>
+    <button class="del" data-rdel="${r.id}" aria-label="Stop repeating">×</button></div>`).join("")
+    : `<p class="empty">Tick “Repeat every month” when adding something like rent or a subscription.</p>`);
+}
+$("rules").addEventListener("click", e => {
+  const id = e.target.dataset.rdel; if (!id) return;
+  X.rules = X.rules.filter(r => r.id !== id); saveX(); renderRules();
+});
+
+function renderExtras(){ renderTrend(); renderBudgets(); renderGoals(); renderRules(); renderDonut(); renderInsights(); renderShell(); renderAccts(); }
+
+const root = document.documentElement;
+try { const th = localStorage.getItem("paisa-theme"); if (th) root.dataset.theme = th; } catch(e){}
+$("theme").onclick = () => {
+  const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme:dark)").matches;
+  const n = dark ? "light" : "dark"; root.dataset.theme = n;
+  try { localStorage.setItem("paisa-theme", n); } catch(e){}
+};
+
+// ---- Batch 2: filter, edit, custom categories, donut, insights, backup ----
+X.custom = X.custom || [];
+let editId = null;
+const applyCustom = () => { X.custom.forEach(c => EXPENSE[c.name] = c.bucket); (X.customInc||[]).forEach(n => { if (!INCOME.includes(n)) INCOME.push(n); }); };
+const matches = t => (!$("fcat").value || t.category === $("fcat").value) &&
+  (!$("fq").value || (t.category+" "+t.note).toLowerCase().includes($("fq").value.toLowerCase()));
+function fillFilter(){
+  const v = $("fcat").value;
+  $("fcat").innerHTML = `<option value="">All categories</option>` + [...Object.keys(EXPENSE), ...INCOME].map(c => `<option>${esc(c)}</option>`).join("");
+  $("fcat").value = v;
+}
+$("fq").addEventListener("input", render);
+$("fcat").addEventListener("change", render);
+
+$("list").addEventListener("click", e => {
+  const id = e.target.dataset && e.target.dataset.edit; if (!id) return;
+  const t = tx.find(t => String(t.id) === id); if (!t) return;
+  setType(t.type); $("category").value = t.category; $("amount").value = t.amount;
+  $("date").value = t.date; $("note").value = t.note; $("acct").value = t.acct;
+  editId = id; $("submit").textContent = "Save changes";
+  showView("overview"); $("form").scrollIntoView({behavior:"smooth"});
+});
+
+function renderCustom(){
+  $("custom").innerHTML = `<div class="gadd"><input id="cname" placeholder="New category" maxlength="24" aria-label="New category name">
+    <select id="cbucket" aria-label="Bucket" style="max-width:110px"><option value="need">Need</option><option value="want">Want</option><option value="save">Savings</option></select>
+    <button id="cnew">Add</button></div>` +
+    (X.custom.length ? `<p class="verdict">` + X.custom.map(c => `${esc(c.name)} (${BUCKET[c.bucket].name}) <button class="del" data-cdel="${esc(c.name)}" aria-label="Remove ${esc(c.name)}">×</button>`).join(" ") + `</p>` : "");
+}
+$("custom").addEventListener("click", e => {
+  const t = e.target;
+  if (t.id === "cnew") {
+    const n = $("cname").value.trim();
+    if (!n || n in EXPENSE || INCOME.includes(n)) return;
+    X.custom.push({name:n, bucket:$("cbucket").value});
+  } else if (t.dataset.cdel) {
+    X.custom = X.custom.filter(c => c.name !== t.dataset.cdel); delete EXPENSE[t.dataset.cdel];
+  } else return;
+  saveX(); applyCustom(); fillCategories(); fillFilter(); renderCustom(); render();
+});
+
+function renderDonut(){
+  const mo = $("month").value, by = {};
+  tx.filter(t => t.type==="expense" && t.date.slice(0,7)===mo).forEach(t => by[t.category] = (by[t.category]||0) + t.amount);
+  const rows = Object.entries(by).sort((a,b) => b[1]-a[1]), T = rows.reduce((s,r) => s+r[1], 0);
+  if (!T) { $("donut").innerHTML = ""; return; }
+  const shade = i => `color-mix(in srgb,var(--ink) ${Math.max(100-i*13,12)}%,var(--card))`, C = 2*Math.PI*40; let cum = 0;
+  const arcs = rows.map(([c,v],i) => { const f = v/T;
+    const a = `<circle cx="60" cy="60" r="40" fill="none" stroke="${shade(i)}" stroke-width="18" stroke-dasharray="${f*C} ${C}" stroke-dashoffset="${-cum*C}" transform="rotate(-90 60 60)"><title>${esc(c)} ${inr(v)}</title></circle>`;
+    cum += f; return a; }).join("");
+  $("donut").innerHTML = `<div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:14px">
+    <svg viewBox="0 0 120 120" width="150" height="150" role="img" aria-label="Spending by category">${arcs}<text x="60" y="64" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">${inr(T)}</text></svg>
+    <div class="key" style="flex-direction:column;gap:4px">${rows.map(([c,v],i) => `<span><i style="background:${shade(i)}"></i>${esc(c)} ${(v/T*100).toFixed(0)}%</span>`).join("")}</div></div>`;
+}
+
+function renderInsights(){
+  const mo = $("month").value, [y,m] = mo.split("-").map(Number), pm = ym(new Date(y,m-2,1));
+  const sp = k => tx.filter(t => t.type==="expense" && EXPENSE[t.category]!=="save" && t.date.slice(0,7)===k);
+  const cur = sp(mo), tot = a => a.reduce((s,t) => s+t.amount, 0);
+  if (!cur.length) { $("insights").innerHTML = `<p class="empty">Add some expenses to see insights.</p>`; return; }
+  const by = {}, wd = [0,0,0,0,0,0,0];
+  cur.forEach(t => { by[t.category] = (by[t.category]||0) + t.amount; wd[new Date(t.date+"T12:00:00").getDay()] += t.amount; });
+  const top = Object.entries(by).sort((a,b) => b[1]-a[1])[0], T = tot(cur), P = tot(sp(pm));
+  const days = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  const L = [`Your biggest category is ${top[0]} at ${inr(top[1])}, ${(top[1]/T*100).toFixed(0)}% of spending.`,
+    `You spend about ${inr(T/new Date(y,m,0).getDate())} a day this month.`,
+    `${days[wd.indexOf(Math.max(...wd))]} is your highest-spending weekday.`];
+  const cnt = {}; cur.forEach(t => cnt[t.category] = (cnt[t.category]||0) + 1);
+  const mc = Object.entries(cnt).sort((a,b) => b[1]-a[1])[0];
+  L.splice(1, 0, `You log ${mc[0]} most often (${mc[1]} time${mc[1]===1?"":"s"}).`);
+  if (P > 0) { const c = (T-P)/P*100; L.push(`Spending is ${Math.abs(c).toFixed(0)}% ${c>=0?"higher":"lower"} than last month.`); }
+  $("insights").innerHTML = L.map(l => `<p class="verdict" style="margin:6px 0">${esc(l)}</p>`).join("");
+}
+
+$("backup").onclick = () => {
+  const url = URL.createObjectURL(new Blob([JSON.stringify({v:1, tx, X})], {type:"application/json"}));
+  const a = document.createElement("a"); a.href = url; a.download = "rupee-flow-backup.json"; a.click(); URL.revokeObjectURL(url);
+};
+$("restore").onclick = () => $("file").click();
+$("file").onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const d = JSON.parse(r.result); if (!Array.isArray(d.tx)) throw 0;
+      if (!confirm("Replace your current data with this backup?")) return;
+      tx = d.tx; X = Object.assign({budgets:{}, goals:[], rules:[], custom:[], customInc:[], memo:{}, accts:[]}, d.X);
+      ensureAccts(); save(); saveX(); applyCustom(); fillAccts(); fillCategories(); fillFilter(); renderCustom(); fillMemo(); render();
+    } catch(err) { alert("That file isn’t a valid backup."); }
+  };
+  r.readAsText(f); e.target.value = "";
+};
+
+// ---- Memory: remember what you type and autofill it next time ----
+X.memo = X.memo || [];
+if (Array.isArray(X.memo)) X.memo = {};
+function rememberNote(type, category, amount, note){
+  if (!note) return;
+  X.memo[note.toLowerCase()] = {label:note, type, category, amount}; saveX(); fillMemo();
+}
+function fillMemo(){ $("memo").innerHTML = Object.values(X.memo).map(m => `<option value="${esc(m.label)}">`).join(""); }
+$("note").addEventListener("input", () => {
+  const v = $("note").value.trim().toLowerCase(); if (!v) return;
+  const k = Object.keys(X.memo).find(k => v === k || (k.length > 2 && v.includes(k)));
+  if (!k) return;
+  const m = X.memo[k];
+  setType(m.type); $("category").value = m.category;
+  if (!$("amount").value) $("amount").value = m.amount;
+});
+
+// ---- Add a new category straight from the form ----
+$("category").addEventListener("change", () => {
+  const n = $("category").value === "__new";
+  $("newcat").hidden = !n; $("ncbucket").hidden = type !== "expense";
+  if (n) $("ncname").focus();
+});
+$("ncadd").onclick = () => {
+  const name = $("ncname").value.trim();
+  if (!name || name in EXPENSE || INCOME.includes(name)) return;
+  if (type === "expense") X.custom.push({name, bucket:$("ncbucket").value});
+  else (X.customInc = X.customInc || []).push(name);
+  saveX(); applyCustom(); fillCategories(); fillFilter(); renderCustom(); render();
+  $("category").value = name; $("ncname").value = "";
+};
+
+// ---- Accounts ----
+const fmt = n => (n < 0 ? "−" : "") + inr(Math.abs(n));
+const acctName = id => (X.accts.find(a => a.id === id) || {name:"—"}).name;
+const bal = a => (a.open||0) + tx.filter(t => t.acct === a.id).reduce((s,t) => s + (t.type==="income" ? t.amount : -t.amount), 0);
+function ensureAccts(){
+  if (!Array.isArray(X.accts) || !X.accts.length) X.accts = [{id:"a1",name:"Cash",open:0},{id:"a2",name:"Bank account",open:0}];
+  const d = X.accts[0].id; let ch = false;
+  tx.forEach(t => { if (!t.acct || !X.accts.some(a => a.id === t.acct)) { t.acct = d; ch = true; } });
+  X.rules.forEach(r => { if (!r.acct) r.acct = d; });
+  if (ch) save();
+}
+function fillAccts(){ const v = $("acct").value; $("acct").innerHTML = X.accts.map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join(""); if (v) $("acct").value = v; }
+function renderAccts(){
+  $("acctlist").innerHTML = X.accts.map(a => `<div class="arow"><input data-aname="${a.id}" value="${esc(a.name)}" maxlength="24" aria-label="Account name" style="flex:2;min-width:140px">
+    <input type="number" data-aopen="${a.id}" value="${a.open||""}" placeholder="Opening ₹" aria-label="Opening balance" style="flex:1;min-width:110px">
+    <b class="mono" style="min-width:110px;text-align:right">${fmt(bal(a))}</b><button class="del" data-adel="${a.id}" aria-label="Delete account">×</button></div>`).join("") +
+    `<div class="arow"><input id="an" placeholder="New account (GPay, Savings…)" maxlength="24" aria-label="New account name" style="flex:2;min-width:140px"><input id="ao" type="number" placeholder="Opening ₹" aria-label="Opening balance" style="flex:1;min-width:110px"><button id="aadd">Add account</button></div>`;
+}
+$("acctlist").addEventListener("change", e => {
+  const t = e.target, a = X.accts.find(a => a.id === (t.dataset.aname || t.dataset.aopen));
+  if (!a) return;
+  if (t.dataset.aname) { if (t.value.trim()) a.name = t.value.trim(); } else a.open = parseFloat(t.value) || 0;
+  saveX(); fillAccts(); render();
+});
+$("acctlist").addEventListener("click", e => {
+  const t = e.target;
+  if (t.id === "aadd") {
+    const n = $("an").value.trim(); if (!n) return;
+    X.accts.push({id:"a"+Date.now(), name:n, open:parseFloat($("ao").value) || 0});
+  } else if (t.dataset.adel) {
+    if (X.accts.length < 2) { alert("Keep at least one account."); return; }
+    if (tx.some(x => x.acct === t.dataset.adel)) { alert("This account has transactions. Move or delete those first."); return; }
+    X.accts = X.accts.filter(a => a.id !== t.dataset.adel);
+  } else return;
+  saveX(); fillAccts(); render();
+});
+$("fall").addEventListener("change", render);
+
+// ---- Optional sync through a secret GitHub Gist ----
+const SKEY = "paisa-sync.v1";
+let S = {token:"", gist:""}, stamp = 0, applying = false;
+try { S = Object.assign(S, JSON.parse(localStorage.getItem(SKEY))); stamp = +localStorage.getItem("paisa-stamp") || 0; } catch(e){}
+const saveS = () => { try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch(e){} };
+const setStamp = v => { stamp = v; try { localStorage.setItem("paisa-stamp", v); } catch(e){} };
+function touch(){
+  if (applying) return;
+  setStamp(Date.now());
+  if (S.token) { clearTimeout(touch.t); touch.t = setTimeout(() => sync(false), 2500); }
+}
+function applyRemote(d){
+  applying = true;
+  tx = d.tx; X = Object.assign({budgets:{}, goals:[], rules:[], custom:[], customInc:[], memo:{}, accts:[]}, d.X);
+  ensureAccts(); save(); saveX(); applying = false; setStamp(d.stamp);
+  applyCustom(); fillAccts(); fillCategories(); fillFilter(); renderCustom(); fillMemo(); render();
+}
+async function sync(manual){
+  const msg = t => { if ($("syncmsg")) $("syncmsg").textContent = t; };
+  if (!S.token) { if (manual) msg("Paste your GitHub token first."); return; }
+  const H = {Authorization:"Bearer "+S.token, Accept:"application/vnd.github+json"};
+  try {
+    if (!S.gist) {
+      const r = await fetch("https://api.github.com/gists?per_page=100", {headers:H});
+      if (r.status === 401) throw new Error("token was not accepted");
+      if (r.ok) { const g = (await r.json()).find(g => g.files && g.files["paisa-data.json"]); if (g) { S.gist = g.id; saveS(); } }
+    }
+    let remote = null;
+    if (S.gist) {
+      const r = await fetch("https://api.github.com/gists/"+S.gist, {headers:H});
+      if (!r.ok) throw new Error("could not read the gist ("+r.status+")");
+      const f = (await r.json()).files["paisa-data.json"];
+      if (f) remote = JSON.parse(f.content);
+    }
+    if (remote && remote.stamp > stamp && Array.isArray(remote.tx)) { applyRemote(remote); msg("Synced: loaded newer data from your other device."); return; }
+    if (!stamp) setStamp(Date.now());
+    const body = {files:{"paisa-data.json":{content:JSON.stringify({stamp, tx, X})}}};
+    let r;
+    if (S.gist) r = await fetch("https://api.github.com/gists/"+S.gist, {method:"PATCH", headers:H, body:JSON.stringify(body)});
+    else { body.description = "Rupee Flow data"; body.public = false; r = await fetch("https://api.github.com/gists", {method:"POST", headers:H, body:JSON.stringify(body)}); }
+    if (!r.ok) throw new Error("could not save ("+r.status+")");
+    if (!S.gist) { S.gist = (await r.json()).id; saveS(); }
+    msg("Synced at " + new Date().toLocaleTimeString() + ".");
+  } catch(e) { msg("Sync failed: " + e.message + "."); }
+}
+$("stoken").value = S.token;
+$("ssave").onclick = () => { S.token = $("stoken").value.trim(); saveS(); sync(true); };
+$("snow").onclick = () => sync(true);
+$("soff").onclick = () => { S.token = ""; S.gist = ""; saveS(); $("stoken").value = ""; $("syncmsg").textContent = "Sync is off on this device."; };
+document.addEventListener("visibilitychange", () => { if (!document.hidden) sync(false); });
+
+// ---- Clearwell layout: views, header pill, recent activity ----
+const VIEWS = {overview:["Overview","Your month at a glance: cash flow, the 50/30/20 rule and recent activity."],
+  transactions:["Transactions","Your full history. Search, edit and manage everything you’ve logged."],
+  budgets:["Budgets","Set a limit for each category and see where the money goes."],
+  goals:["Goals","Track what you’re saving towards."],
+  accounts:["Accounts","Every place your money lives, with its balance."],
+  settings:["Settings","Your data, syncing between devices, and categories."]};
+function showView(v){
+  document.querySelectorAll(".view").forEach(e => e.hidden = e.id !== "v-"+v);
+  document.querySelectorAll("[data-view]").forEach(b => b.setAttribute("aria-current", b.dataset.view === v ? "page" : "false"));
+  $("title").textContent = VIEWS[v][0]; $("sub").textContent = VIEWS[v][1];
+}
+document.querySelectorAll("[data-view]").forEach(b => b.onclick = () => showView(b.dataset.view));
+$("cta").onclick = () => { showView("overview"); $("amount").focus(); };
+if (!root.dataset.theme && matchMedia("(prefers-color-scheme:dark)").matches) root.dataset.theme = "dark";
+
+function renderShell(){
+  const list = monthTx(), sgn = n => (n < 0 ? "−" : "") + inr(Math.abs(n));
+  const inc = list.filter(t => t.type==="income").reduce((s,t) => s+t.amount, 0);
+  const sp = list.filter(t => t.type==="expense" && EXPENSE[t.category]!=="save").reduce((s,t) => s+t.amount, 0);
+  const saved = inc - sp, bt = Object.values(X.budgets).reduce((a,b) => a+b, 0);
+  $("leftlbl").textContent = bt > 0 ? "Left in budget:" : "Left to spend:";
+  $("left").textContent = sgn(bt > 0 ? bt - sp : saved);
+  $("hero").textContent = fmt(X.accts.reduce((s,a) => s + bal(a), 0));
+  $("accts").innerHTML = X.accts.map(a => `<div class="well"><span class="lbl">${esc(a.name)}</span><b class="mono">${fmt(bal(a))}</b></div>`).join("");
+  $("badge").textContent = inc > 0 ? Math.max(saved/inc*100,0).toFixed(0) + "% of income saved" : "Add income to see your rate";
+  $("railsum").innerHTML = `<span class="lbl">This month</span><span>${list.length} transaction${list.length===1?"":"s"}</span><b class="mono">${sgn(saved)} saved</b>`;
+  $("recent").innerHTML = list.length ? list.slice(0,5).map(t => `<li><div><p>${esc(t.note || t.category)}</p><small class="mono">${esc(t.category)} · ${esc(t.date.slice(8))}/${esc(t.date.slice(5,7))}</small></div>
+    <b class="mono ${t.type==="income"?"inc":"exp"}">${t.type==="income"?"+":"−"}${inr(t.amount)}</b></li>`).join("") : `<li class="empty">Nothing logged this month yet.</li>`;
+}
+
+applyCustom();
+fillCategories();
+fillFilter();
+fillMemo();
+// ---- First-run data: loaded once, only if this browser has nothing saved ----
+try {
+  if (!localStorage.getItem("paisa-seeded")) {
+    localStorage.setItem("paisa-seeded", "1");
+    if (!tx.length) {
+      const sd = JSON.parse($("seed").textContent);
+      applying = true;
+      tx = sd.tx; X = Object.assign({budgets:{}, goals:[], rules:[], custom:[], customInc:[], memo:{}, accts:[]}, sd.X);
+      save(); saveX(); applying = false;
+      applyCustom(); fillCategories(); fillFilter(); fillMemo(); renderCustom();
+    }
+  }
+} catch(e) { applying = false; }
+ensureAccts(); fillAccts();
+runRules();
+render();
+sync(false);
+</script>
+</body>
+</html>
